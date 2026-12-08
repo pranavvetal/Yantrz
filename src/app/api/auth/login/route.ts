@@ -24,8 +24,9 @@ export async function POST(req: Request) {
     }
 
     const { email, password } = parsed.data;
-    const forwardedFor = req.headers.get('x-forwarded-for') || 'local';
-    const rateKey = `${forwardedFor.split(',')[0].trim()}:${email}`;
+    // Use IP or a more stable identifier if available, avoid trusting raw headers for rate limiting
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
+    const rateKey = `${clientIp}:${email}`;
     const limit = checkLoginRateLimit(rateKey);
     if (!limit.allowed) {
       return NextResponse.json(
@@ -42,25 +43,29 @@ export async function POST(req: Request) {
 
     const user = db.users[userIndex] as User & { password_hash?: string };
 
+    // We create a copy to avoid mutating the db variable directly
+    let currentUser = { ...user };
+    let usersSnapshot = [...db.users];
+
     // Ensure seeded demo accounts get a scrypt hash on first login if not yet hashed
-    if (!user.password_hash) {
-      if (user.id.startsWith('usr-demo-')) {
+    if (!currentUser.password_hash) {
+      if (currentUser.id.startsWith('usr-demo-')) {
         const seededHash = hashPassword(DEMO_ACCOUNT_DEFAULT_PASSWORD);
-        const updatedUser = { ...user, password_hash: seededHash };
-        const updatedUsers = db.users.map((u, idx) => (idx === userIndex ? updatedUser : u));
-        await patchServerDB({ users: updatedUsers as User[] });
+        currentUser = { ...currentUser, password_hash: seededHash };
+        usersSnapshot = db.users.map((u, idx) => (idx === userIndex ? currentUser : u));
+        await patchServerDB({ users: usersSnapshot as User[] });
         if (!verifyPassword(password, seededHash)) {
           return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
         }
       } else {
         return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
       }
-    } else if (!verifyPassword(password, user.password_hash)) {
+    } else if (!verifyPassword(password, currentUser.password_hash)) {
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
     }
 
-    const res = NextResponse.json({ user: sanitizeUserForResponse(user) });
-    setSessionCookie(res, user);
+    const res = NextResponse.json({ user: sanitizeUserForResponse(currentUser) });
+    setSessionCookie(res, currentUser);
     return res;
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

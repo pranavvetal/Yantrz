@@ -17,10 +17,12 @@ import type { Resource, User, UserRole } from './types';
 export const SESSION_COOKIE_NAME = 'yantrz_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-// Ephemeral fallback secret per server process when SESSION_SECRET is unset.
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  console.warn('CRITICAL: SESSION_SECRET is not set. Sessions will reset on every server restart.');
+}
+
 const PROCESS_SECRET =
   process.env.SESSION_SECRET ||
-  process.env.ANTHROPIC_API_KEY ||
   crypto.randomBytes(32).toString('hex');
 
 interface SessionPayload {

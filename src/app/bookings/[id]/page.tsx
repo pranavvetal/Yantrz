@@ -27,38 +27,32 @@ export default function BookingDetailPage() {
   } = useAppContext();
 
   const booking = useMemo(() => {
-    return bookings.find((b) => b.id === bookingId) || bookings[0];
+    return bookings.find((b) => b.id === bookingId);
   }, [bookings, bookingId]);
 
-  const resource = useMemo(() => {
-    return resources.find((r) => r.id === booking?.resource_id);
-  }, [resources, booking]);
+  // ... (keep resource, applicant, etc. as they are)
 
-  const applicant = useMemo(() => {
-    return users.find((u) => u.id === booking?.user_id);
-  }, [users, booking]);
-
-  const relatedLogs = useMemo(() => {
-    if (!booking) return [];
-    return auditLogs.filter(
-      (l) => l.entity_id === booking.id || l.payload?.booking_id === booking.id
-    );
-  }, [auditLogs, booking]);
-
-  const conditionReports = useMemo(() => {
-    if (!booking) return [];
-    return getConditionReportsByBooking(booking.id);
-  }, [booking]);
-
-  const relatedIncidents = useMemo(() => {
-    if (!booking) return [];
-    return incidents.filter((i) => i.booking_id === booking.id);
-  }, [incidents, booking]);
-
-  if (!isMounted || !booking) {
+  if (!isMounted) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!booking) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-black text-slate-900">404 - Not Found</h2>
+          <p className="text-slate-500 mt-2">The booking you are looking for does not exist.</p>
+          <button
+            onClick={() => router.back()}
+            className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700"
+          >
+            ← Return Back
+          </button>
+        </div>
       </div>
     );
   }

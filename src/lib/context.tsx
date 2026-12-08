@@ -521,6 +521,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           '/my-bookings'
         );
         recomputeWaitlistPositions(b.resource_id);
+
+        // Sync waitlist position updates back to the server
+        await postDB({
+          waitlist: getDB().waitlist,
+          notifications: getDB().notifications
+        });
       }
     }
 
