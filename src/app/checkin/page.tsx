@@ -6,6 +6,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Camera, ShieldCheck, Check, AlertTriangle, Upload, Loader2 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { verifyResourceToken } from '@/lib/qr';
@@ -260,72 +261,91 @@ export default function CheckInPage() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#f2f3f5] flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-[#23272e] border-t-[#e0a82e] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f3f5] text-[#23272e] flex flex-col font-sans">
       <Navbar />
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
+      <header className="bg-[#d8dce3] border-b border-[#c2c8d2] py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto space-y-2">
+          <div className="animate-fade-up flex items-center gap-2.5">
+            <span className="w-6 h-[2px] bg-[#e0a82e] inline-block shrink-0" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3a404a]">
+              HARDWARE ACTIVATION
+            </span>
+          </div>
+          <h1 className="animate-fade-up font-serif text-3xl font-semibold text-[#23272e]">
+            Equipment QR Check-in.
+          </h1>
+          <p className="animate-fade-up text-xs sm:text-sm text-[#3a404a]">
+            Scan the equipment placard, capture a pre-use condition photo, and verify Supervisor PIN if required.
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 mb-8 text-xs font-bold">
-          <span className={`px-3 py-1 rounded-full ${step === 'scan' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+        <div className="flex items-center justify-center gap-2 mb-8 text-xs font-semibold">
+          <span className={`px-3 py-1 rounded-[3px] border ${step === 'scan' ? 'bg-[#23272e] text-white border-[#23272e]' : 'bg-white text-[#4b5360] border-[#cfd5df]'}`}>
             1. Scan QR
           </span>
-          <span className="text-slate-300">→</span>
-          <span className={`px-3 py-1 rounded-full ${step === 'checklist' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+          <span className="text-[#8f98a6]">→</span>
+          <span className={`px-3 py-1 rounded-[3px] border ${step === 'checklist' ? 'bg-[#23272e] text-white border-[#23272e]' : 'bg-white text-[#4b5360] border-[#cfd5df]'}`}>
             2. Safety Baseline
           </span>
           {matchedResource?.requires_supervisor && (
             <>
-              <span className="text-slate-300">→</span>
-              <span className={`px-3 py-1 rounded-full ${step === 'supervisor' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+              <span className="text-[#8f98a6]">→</span>
+              <span className={`px-3 py-1 rounded-[3px] border ${step === 'supervisor' ? 'bg-[#23272e] text-white border-[#23272e]' : 'bg-white text-[#4b5360] border-[#cfd5df]'}`}>
                 3. Supervisor PIN
               </span>
             </>
           )}
-          <span className="text-slate-300">→</span>
-          <span className={`px-3 py-1 rounded-full ${step === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+          <span className="text-[#8f98a6]">→</span>
+          <span className={`px-3 py-1 rounded-[3px] border ${step === 'success' ? 'bg-[#15803d] text-white border-[#15803d]' : 'bg-white text-[#4b5360] border-[#cfd5df]'}`}>
             Ready
           </span>
         </div>
 
         {/* STEP 1: Scan & Verify */}
         {step === 'scan' && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs text-center space-y-6">
+          <div className="bg-white rounded-[3px] border border-[#cfd5df] border-t-4 border-t-[#e0a82e] p-6 sm:p-8 shadow-xs text-center space-y-6">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center mx-auto mb-3 text-xl">
-                📷
+              <div className="w-11 h-11 rounded-[3px] bg-[#23272e] text-[#e0a82e] flex items-center justify-center mx-auto mb-3">
+                <Camera className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <h1 className="text-2xl font-black text-slate-900">
-                Hardware QR Check-in
-              </h1>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Scan the visual placard mounted on the equipment to activate power and record baseline inspection.
+              <h2 className="font-serif text-2xl font-semibold text-[#23272e]">
+                Scan Hardware Placard.
+              </h2>
+              <p className="text-xs text-[#4b5360] mt-1 max-w-sm mx-auto">
+                Use your camera or upload a QR placard image to begin your pre-use safety inspection.
               </p>
             </div>
 
             {scanError && (
-              <div className="p-4 bg-rose-50 border border-rose-300 rounded-2xl text-rose-900 text-xs font-semibold text-left">
-                ⚠ {scanError}
+              <div className="p-4 bg-[#fef2f2] border border-[#fecaca] border-l-4 border-l-[#dc2626] rounded-[3px] text-[#991b1b] text-xs font-medium text-left flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
+                <span>{scanError}</span>
               </div>
             )}
 
             {cameraError && (
-              <div className="p-4 bg-amber-50 border border-amber-300 rounded-2xl text-amber-900 text-xs font-semibold text-left">
-                📷 {cameraError}
+              <div className="p-4 bg-[#fef7e6] border border-[#e0a82e] rounded-[3px] text-[#7c5608] text-xs font-medium text-left flex items-start gap-2">
+                <Camera className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
+                <span>{cameraError}</span>
               </div>
             )}
 
             {/* Live Camera QR Scanner */}
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="bg-[#f8f9fa] p-5 rounded-[3px] border border-[#cfd5df] space-y-4">
               <div
                 id="qr-reader"
-                className={isCameraActive ? 'w-full max-w-sm mx-auto rounded-2xl overflow-hidden border border-indigo-200 bg-black' : 'hidden'}
+                className={isCameraActive ? 'w-full max-w-sm mx-auto rounded-[3px] overflow-hidden border border-[#23272e] bg-black' : 'hidden'}
               />
               <div id="qr-file-reader" className="hidden" />
 
@@ -334,22 +354,24 @@ export default function CheckInPage() {
                   <button
                     type="button"
                     onClick={startCameraScanner}
-                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                    className="btn-press px-5 py-2.5 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] text-xs font-semibold inline-flex items-center gap-2"
                   >
-                    📷 Start Camera QR Scanner
+                    <Camera className="w-4 h-4 text-[#e0a82e]" strokeWidth={1.75} />
+                    <span>Start Camera QR Scanner</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={stopCameraScanner}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                    className="btn-press px-5 py-2.5 bg-[#991b1b] hover:bg-[#7f1d1d] text-white rounded-[3px] text-xs font-semibold"
                   >
-                    ✕ Stop Camera
+                    Stop Camera
                   </button>
                 )}
 
-                <label className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold cursor-pointer transition">
-                  Upload QR Image
+                <label className="btn-press px-4 py-2.5 bg-white hover:bg-[#f2f3f5] text-[#23272e] border border-[#c5cbd5] rounded-[3px] text-xs font-semibold cursor-pointer inline-flex items-center gap-2">
+                  <Upload className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Upload QR Image</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -362,8 +384,8 @@ export default function CheckInPage() {
 
             {/* Approved Reservations Ready for Check-in */}
             {myApprovedBookings.length > 0 && (
-              <div className="text-left bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <div className="text-left bg-[#f8f9fa] p-4 rounded-[3px] border border-[#cfd5df] space-y-2">
+                <span className="text-[10px] font-semibold text-[#4b5360] uppercase tracking-wider block">
                   Your Confirmed Bookings Ready for QR Check-in:
                 </span>
                 <div className="space-y-2">
@@ -372,16 +394,16 @@ export default function CheckInPage() {
                     return (
                       <div
                         key={b.id}
-                        className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs gap-3"
+                        className="bg-white p-3 rounded-[3px] border border-[#e2e5ea] flex items-center justify-between text-xs gap-3"
                       >
                         <div>
-                          <span className="font-bold text-slate-900 block">{r?.name}</span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="font-semibold text-[#23272e] block">{r?.name}</span>
+                          <span className="text-[11px] text-[#4b5360]">
                             {new Date(b.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
                             {new Date(b.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                        <span className="text-[10px] font-mono text-[#23272e] bg-[#f2f3f5] border border-[#cfd5df] px-2.5 py-1 rounded-[3px]">
                           ID: {b.resource_id}
                         </span>
                       </div>
@@ -392,62 +414,65 @@ export default function CheckInPage() {
             )}
 
             {/* Manual Code Input Fallback */}
-            <div className="pt-4 border-t border-slate-100 text-left">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <div className="pt-4 border-t border-[#e5e8ee] text-left">
+              <label className="block text-[11px] font-semibold text-[#3a404a] uppercase tracking-[0.08em] mb-2">
                 Manual Code / Token Entry
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="e.g. res-laser or LABLOOP:eyJyaWQ..."
+                  placeholder="e.g. res-laser-150w or LABLOOP:eyJyaWQ..."
                   value={manualCode}
                   onChange={(e) => setManualCode(e.target.value)}
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="flex-1 bg-[#f8f9fa] border border-[#c5cbd5] rounded-[3px] p-2.5 text-xs text-[#23272e] font-mono"
                 />
                 <button
+                  type="button"
                   onClick={() => handleProcessCode(manualCode)}
-                  className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition"
+                  className="btn-press px-5 py-2.5 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] text-xs font-semibold"
                 >
                   Verify Code
                 </button>
               </div>
             </div>
 
-            <div className="flex justify-between items-center text-xs text-slate-500 pt-2">
+            <div className="flex justify-between items-center text-xs text-[#4b5360] pt-2">
               <button
+                type="button"
                 onClick={() => router.push('/return')}
-                className="text-indigo-600 font-bold hover:underline"
+                className="editorial-link text-[#23272e] font-semibold"
               >
                 Returning equipment instead? Open Return Inspection →
               </button>
-              <span className="text-slate-400">Grace window: ±30 min</span>
+              <span>Grace window: ±30 min</span>
             </div>
           </div>
         )}
 
         {/* STEP 2: Pre-Use Safety Checklist & Condition Photo */}
         {step === 'checklist' && matchedResource && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div className="bg-white rounded-[3px] border border-[#cfd5df] border-t-4 border-t-[#e0a82e] p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#e5e8ee]">
               <div>
-                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">
-                  Step 2 of 3 • Safety Verification
+                <span className="text-[10px] font-semibold text-[#7c5608] uppercase tracking-[0.1em] block">
+                  Step 2 • Safety Verification
                 </span>
-                <h1 className="text-xl font-black text-slate-900">
-                  {matchedResource.name}
-                </h1>
-                <p className="text-xs text-slate-500">{matchedResource.location}</p>
+                <h2 className="font-serif text-xl font-semibold text-[#23272e]">
+                  {matchedResource.name}.
+                </h2>
+                <p className="text-xs text-[#4b5360]">{matchedResource.location}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setStep('scan')}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600"
+                className="text-xs font-semibold text-[#4b5360] hover:text-[#23272e]"
               >
                 Cancel
               </button>
             </div>
 
             {/* Baseline Photo Reference */}
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 text-xs">
+            <div className="bg-[#f8f9fa] p-4 rounded-[3px] border border-[#cfd5df] flex flex-col sm:flex-row items-center gap-4 text-xs">
               <img
                 src={
                   matchedResource.image_url ||
@@ -455,41 +480,41 @@ export default function CheckInPage() {
                   'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=300'
                 }
                 alt="Baseline equipment"
-                className="w-24 h-24 rounded-xl object-cover border border-slate-300"
+                className="w-24 h-24 rounded-[3px] object-cover border border-[#c5cbd5]"
               />
               <div>
-                <span className="font-bold text-slate-900 block">Baseline Reference Condition</span>
-                <p className="text-slate-600 text-[11px] mt-1 leading-relaxed">
-                  Compare the machine physical state to this certified baseline photo. Ensure bed is level, lenses intact, and no residual cutting debris remains from prior users.
+                <span className="font-semibold text-[#23272e] block">Baseline Reference Condition</span>
+                <p className="text-[#454c57] text-[11px] mt-1 leading-relaxed">
+                  Compare the physical state to this reference photo. Ensure work area is clear and no residual debris remains.
                 </p>
               </div>
             </div>
 
             {/* Interactive Checklist */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                Mandatory Operational Checklist Items:
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-semibold text-[#3a404a] uppercase tracking-[0.08em] block">
+                Mandatory Operational Checklist:
               </span>
               {checklistState.map((item, idx) => (
                 <label
                   key={idx}
-                  className={`flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer text-xs ${
+                  className={`flex items-start gap-3 p-3.5 rounded-[3px] border cursor-pointer text-xs transition-colors ${
                     item.ok
-                      ? 'bg-emerald-50/60 border-emerald-200 text-slate-900'
-                      : 'bg-rose-50/60 border-rose-200 text-rose-900'
+                      ? 'bg-[#f0fdf4] border-[#bbf7d0] text-[#23272e]'
+                      : 'bg-[#fef2f2] border-[#fecaca] text-[#991b1b]'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={item.ok}
                     onChange={() => handleToggleCheckItem(idx)}
-                    className="w-4 h-4 text-emerald-600 rounded border-slate-300 mt-0.5"
+                    className="w-4 h-4 accent-[#15803d] rounded-[3px] border-[#c5cbd5] mt-0.5"
                   />
                   <div className="flex-1">
                     <span className="font-semibold block">{item.label}</span>
                     {!item.ok && (
-                      <span className="text-[10px] text-rose-700 font-bold block mt-0.5">
-                        ⚠ Flagged abnormality — this will be noted in the condition report
+                      <span className="text-[10px] text-[#991b1b] font-semibold block mt-0.5">
+                        Flagged abnormality — noted in condition report
                       </span>
                     )}
                   </div>
@@ -499,31 +524,31 @@ export default function CheckInPage() {
 
             {/* Pre-Inspection Photo Proof */}
             <div className="space-y-2 text-xs">
-              <label className="block font-bold text-slate-700 uppercase tracking-wider">
-                Pre-Use Photo Proof * (Mandatory for liability protection)
+              <label className="block text-[11px] font-semibold text-[#3a404a] uppercase tracking-[0.08em]">
+                Pre-Use Photo Proof * (Mandatory)
               </label>
               <input
                 type="file"
                 accept="image/*"
                 capture="environment"
                 onChange={handlePhotoUpload}
-                className="block w-full text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 rounded-2xl p-2 bg-slate-50"
+                className="block w-full text-[#454c57] file:mr-4 file:py-2 file:px-4 file:rounded-[3px] file:border file:border-[#c5cbd5] file:text-xs file:font-semibold file:bg-white file:text-[#23272e] hover:file:bg-[#f2f3f5] cursor-pointer border border-[#c5cbd5] rounded-[3px] p-2 bg-[#f8f9fa]"
               />
               {photoDataUrl ? (
-                <div className="mt-2 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-900">
-                  <span className="text-base font-bold">✓</span>
+                <div className="mt-2 flex items-center gap-2.5 bg-[#f0fdf4] p-2.5 rounded-[3px] border border-[#bbf7d0] text-[#15803d]">
+                  <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} />
                   <span className="font-semibold truncate">Photo recorded: {photoName || 'Captured Asset'}</span>
                 </div>
               ) : (
-                <p className="text-[11px] text-slate-400">
-                  Take a photo of the machine work area and control panel before starting.
+                <p className="text-[11px] text-[#4b5360]">
+                  Capture or upload a photo of the machine work area and control panel before starting.
                 </p>
               )}
             </div>
 
             {/* Notes */}
             <div className="text-xs">
-              <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#3a404a] uppercase tracking-[0.08em] mb-1">
                 Condition Notes or Existing Wear
               </label>
               <textarea
@@ -531,17 +556,18 @@ export default function CheckInPage() {
                 placeholder="Note any existing scratches, minor cosmetic blemishes, or anomalous sounds..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full bg-[#f8f9fa] border border-[#c5cbd5] rounded-[3px] p-2.5 text-[#23272e]"
               />
             </div>
 
             <button
+              type="button"
               onClick={handleProceedFromChecklist}
               disabled={!photoDataUrl}
-              className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md ${
+              className={`btn-press w-full py-3 rounded-[3px] font-semibold text-xs uppercase tracking-[0.08em] ${
                 photoDataUrl
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-500/20'
-                  : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  ? 'bg-[#23272e] hover:bg-[#171a1f] text-white'
+                  : 'bg-[#e2e5ea] text-[#6b7280] cursor-not-allowed'
               }`}
             >
               {matchedResource.requires_supervisor
@@ -553,23 +579,24 @@ export default function CheckInPage() {
 
         {/* STEP 3: Supervisor Sign-off (if required) */}
         {step === 'supervisor' && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs text-center space-y-6 max-w-md mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 font-bold flex items-center justify-center mx-auto text-xl">
-              🛡
+          <div className="bg-white rounded-[3px] border border-[#cfd5df] border-t-4 border-t-[#e0a82e] p-8 shadow-xs text-center space-y-6 max-w-md mx-auto">
+            <div className="w-11 h-11 rounded-[3px] bg-[#23272e] text-[#e0a82e] flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h1 className="text-xl font-black text-slate-900">
-                Staff Supervision Required
-              </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                This high-containment asset requires on-site supervisor endorsement before activation.{' '}
+              <h2 className="font-serif text-xl font-semibold text-[#23272e]">
+                Staff Supervision Required.
+              </h2>
+              <p className="text-xs text-[#454c57] mt-1">
+                This asset requires on-site supervisor endorsement before activation.{' '}
                 <strong>{assignedSupervisor?.full_name || 'Your lab supervisor'}</strong> must enter the resource PIN.
               </p>
             </div>
 
             {supervisorError && (
-              <div className="p-3 bg-rose-50 border border-rose-300 rounded-2xl text-rose-900 text-xs font-semibold">
-                ⚠ {supervisorError}
+              <div className="p-3 bg-[#fef2f2] border border-[#fecaca] rounded-[3px] text-[#991b1b] text-xs font-medium flex items-center justify-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={2} />
+                <span>{supervisorError}</span>
               </div>
             )}
 
@@ -583,23 +610,26 @@ export default function CheckInPage() {
                   setSupervisorPin(e.target.value);
                   setSupervisorError(null);
                 }}
-                className="w-40 text-center text-2xl tracking-widest font-black bg-slate-50 border border-slate-200 rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-40 text-center text-2xl tracking-widest font-mono font-bold bg-[#f8f9fa] border border-[#c5cbd5] rounded-[3px] p-3 text-[#23272e]"
               />
             </div>
 
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => setStep('checklist')}
-                className="flex-1 py-3 border border-slate-200 rounded-xl text-xs font-bold text-slate-600"
+                className="btn-press flex-1 py-2.5 border border-[#c5cbd5] rounded-[3px] text-xs font-semibold text-[#23272e] hover:bg-[#f8f9fa]"
               >
                 Back
               </button>
               <button
+                type="button"
                 onClick={handleCompleteActivation}
                 disabled={isActivating || supervisorPin.length < 4}
-                className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-md"
+                className="btn-press flex-1 py-2.5 bg-[#15803d] hover:bg-[#166534] disabled:opacity-50 text-white rounded-[3px] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >
-                {isActivating ? 'Verifying...' : 'Unlock Power'}
+                {isActivating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isActivating ? 'Verifying...' : 'Unlock Power'}</span>
               </button>
             </div>
           </div>
@@ -607,46 +637,48 @@ export default function CheckInPage() {
 
         {/* STEP 4: Success & Session Active */}
         {step === 'success' && matchedBooking && (
-          <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 font-black text-3xl flex items-center justify-center mx-auto shadow-md shadow-emerald-500/20">
-              ✓
+          <div className="bg-white rounded-[3px] border border-[#cfd5df] border-t-4 border-t-[#15803d] p-8 shadow-xs text-center space-y-6">
+            <div className="w-12 h-12 rounded-[3px] bg-[#f0fdf4] border border-[#bbf7d0] text-[#15803d] flex items-center justify-center mx-auto">
+              <Check className="w-6 h-6" strokeWidth={2.25} />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-slate-900">
-                Equipment Session Activated!
-              </h1>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+              <h2 className="font-serif text-2xl font-semibold text-[#23272e]">
+                Equipment Session Activated.
+              </h2>
+              <p className="text-xs text-[#454c57] mt-1 max-w-sm mx-auto leading-relaxed">
                 Check-in logged to cryptographic SHA-256 audit ledger. Baseline photos and checklists signed.
               </p>
             </div>
 
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-left space-y-2">
+            <div className="bg-[#f8f9fa] p-4 rounded-[3px] border border-[#e2e5ea] text-xs text-left space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-500">Asset:</span>
-                <span className="font-bold text-slate-900">{matchedResource?.name}</span>
+                <span className="text-[#4b5360]">Asset</span>
+                <span className="font-semibold text-[#23272e]">{matchedResource?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Scheduled Return:</span>
-                <span className="font-bold text-indigo-700">
+                <span className="text-[#4b5360]">Scheduled Return</span>
+                <span className="font-mono font-semibold text-[#23272e]">
                   {new Date(matchedBooking.end_time).toLocaleTimeString()}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Audit Proof:</span>
-                <span className="font-mono text-[10px] text-slate-400">CHECK_IN_RECORDED</span>
+                <span className="text-[#4b5360]">Audit Proof</span>
+                <span className="font-mono text-[11px] text-[#15803d] font-semibold">CHECK_IN_RECORDED</span>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => router.push('/return')}
-                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition shadow-md"
+                className="btn-press flex-1 py-2.5 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] font-semibold text-xs"
               >
                 Go to Return Flow →
               </button>
               <button
+                type="button"
                 onClick={() => router.push('/my-bookings')}
-                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs transition"
+                className="btn-press flex-1 py-2.5 bg-white hover:bg-[#f8f9fa] text-[#23272e] border border-[#c5cbd5] rounded-[3px] font-semibold text-xs"
               >
                 View in My Bookings
               </button>

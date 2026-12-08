@@ -56,7 +56,6 @@ export interface User {
   avatar?: string; // alias
   hasSafetyTraining?: boolean; // alias
   trust_tier: TrustTier;
-  fair_share_score: number;
   no_show_count: number;
   weekly_booked_hours: number;
   on_time_returns: number;
@@ -110,8 +109,6 @@ export interface Booking {
   purpose: string;
   purpose_type: PurposeType;
   status: BookingStatus;
-  priority_score: number;
-  score_breakdown?: Record<string, number>;
   explanation_code: string;
   message: string;
   decision_by?: string;
@@ -132,7 +129,6 @@ export interface WaitlistEntry {
   resource_id: string;
   user_id: string;
   position: number;
-  priority_score: number;
   explanation: string;
   created_at: string;
   user?: User;
@@ -209,6 +205,4 @@ export interface ExplainableDecision {
   position?: number;
   explanation_code: string;
   message: string;
-  priority_score?: number;
-  score_breakdown?: Record<string, number>;
 }

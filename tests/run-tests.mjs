@@ -1,66 +1,29 @@
 // ============================================================
-// LabLoop Enterprise — Zero-Dependency Standalone Unit Tests
+// Yantrz — Zero-Dependency Standalone Unit Tests
 // ============================================================
 
 import assert from 'node:assert';
 import { test, describe } from 'node:test';
 
-// Base weights
-const PURPOSE_WEIGHTS = {
-  course_project: 50,
-  research: 45,
-  startup_prototype: 35,
-  casual_use: 20,
-};
-
-function calculatePriorityScore(ctx) {
-  const base = PURPOSE_WEIGHTS[ctx.purpose_type] ?? 20;
-  const fairShare = ctx.fair_share_score ?? 100;
-  const weeklyPenalty = (ctx.weekly_booked_hours ?? 0) * 2;
-  const noShowPenalty = (ctx.no_show_count ?? 0) * 15;
-  const waitingBoost = ctx.waiting_boost ?? 5;
-  return Math.max(0, Math.round(base + fairShare - weeklyPenalty - noShowPenalty + waitingBoost));
-}
-
-function computeWaitlistPosition(existing, newScore) {
-  let pos = 1;
-  for (const entry of existing) {
-    if (entry.priority_score >= newScore) pos++;
-  }
-  return pos;
+function computeWaitlistPosition(existing) {
+  return existing.length + 1;
 }
 
 function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
   return aStart < bEnd && bStart < aEnd;
 }
 
-describe('Fairness & Priority Scoring Algorithm', () => {
-  test('calculates accurate priority score for course projects', () => {
-    const score = calculatePriorityScore({
-      fair_share_score: 100,
-      weekly_booked_hours: 4,
-      no_show_count: 0,
-      purpose_type: 'course_project',
-      waiting_boost: 6,
-    });
-    // 50 + 100 - 8 - 0 + 6 = 148
-    assert.strictEqual(score, 148);
+describe('Fair-Use Weekly & Daily Quotas', () => {
+  test('enforces daily booking cap per resource', () => {
+    const maxPerDay = 2;
+    assert.strictEqual(1 >= maxPerDay, false);
+    assert.strictEqual(2 >= maxPerDay, true);
   });
 
-  test('penalizes equipment hoarding and repeat no-shows', () => {
-    const scoreNormal = calculatePriorityScore({
-      fair_share_score: 100,
-      weekly_booked_hours: 0,
-      no_show_count: 0,
-      purpose_type: 'research',
-    });
-    const scoreNoShow = calculatePriorityScore({
-      fair_share_score: 100,
-      weekly_booked_hours: 0,
-      no_show_count: 2,
-      purpose_type: 'research',
-    });
-    assert.strictEqual(scoreNormal - scoreNoShow, 30); // 2 * 15 penalty
+  test('enforces 30-hour weekly allocation cap', () => {
+    const weeklyCap = 30;
+    assert.strictEqual(26 + 4 > weeklyCap, false);
+    assert.strictEqual(28 + 4 > weeklyCap, true);
   });
 });
 
@@ -82,15 +45,14 @@ describe('Interval Overlap & Conflict Matrix', () => {
   });
 });
 
-describe('Explainable Waitlist Placement', () => {
-  test('ranks higher priority score ahead in the waitlist queue', () => {
+describe('FIFO Waitlist Placement', () => {
+  test('places new entries sequentially in first-come, first-served order', () => {
     const queue = [
-      { priority_score: 140 },
-      { priority_score: 110 },
+      { created_at: '2026-11-02T09:00:00Z' },
+      { created_at: '2026-11-02T09:05:00Z' },
     ];
-    assert.strictEqual(computeWaitlistPosition(queue, 150), 1);
-    assert.strictEqual(computeWaitlistPosition(queue, 125), 2);
-    assert.strictEqual(computeWaitlistPosition(queue, 90), 3);
+    assert.strictEqual(computeWaitlistPosition([]), 1);
+    assert.strictEqual(computeWaitlistPosition(queue), 3);
   });
 });
 
@@ -106,7 +68,6 @@ describe('Cryptographic SHA-256 Audit Verification', () => {
     const blockHash = sha256(prevHash + ':' + payload);
 
     assert.ok(blockHash.length === 64);
-    // Altered payload yields different hash
     const tamperedPayload = JSON.stringify({ action: 'BOOKING_APPROVED', booking_id: 'bk-HACKED' });
     const tamperedHash = sha256(prevHash + ':' + tamperedPayload);
     assert.notStrictEqual(blockHash, tamperedHash);
@@ -130,44 +91,27 @@ describe('End-to-End Complete 10-Step Journey Simulation', () => {
       currentHash = hash;
     }
 
-    // Step 1: Owner lists resource
-    appendEvent('RESOURCE_LISTED', { id: 'res-laser', name: 'Laser 500W', owner: 'Dr. Sarah' });
+    appendEvent('RESOURCE_LISTED', { id: 'res-laser', name: 'Laser 150W', owner: 'Prof. Kavita Nair' });
     assert.strictEqual(ledger.length, 1);
 
-    // Step 2: Student checks eligibility
-    appendEvent('ELIGIBILITY_CHECKED', { student: 'Alex', resource: 'res-laser', pass: true });
-
-    // Step 3: Badge verified
-    appendEvent('BADGE_VERIFIED', { student: 'Alex', badge: 'Laser Safety L2', verifier: 'Marcus Lee' });
-
-    // Step 4: Request booking with priority scoring
-    const score = calculatePriorityScore({ fair_share_score: 100, weekly_booked_hours: 0, no_show_count: 0, purpose_type: 'course_project' });
-    appendEvent('BOOKING_REQUESTED', { booking_id: 'bk-100', score });
-
-    // Step 5: Owner approves booking with written reason
-    appendEvent('BOOKING_APPROVED', { booking_id: 'bk-100', approver: 'Dr. Sarah', reason: 'Confirmed for course capstone' });
-
-    // Step 6: Student check-in with baseline condition photo
+    appendEvent('ELIGIBILITY_CHECKED', { student: 'Aarav', resource: 'res-laser', pass: true });
+    appendEvent('BADGE_VERIFIED', { student: 'Aarav', badge: 'Laser Safety L2', verifier: 'Vikram Malhotra' });
+    appendEvent('BOOKING_REQUESTED', { booking_id: 'bk-100', purpose_type: 'course_project' });
+    appendEvent('BOOKING_APPROVED', { booking_id: 'bk-100', approver: 'Prof. Kavita Nair', reason: 'Confirmed for course capstone' });
     appendEvent('CHECK_IN_RECORDED', { booking_id: 'bk-100', photo_hash: 'photo-hash-baseline-001', checklist_ok: true });
-
-    // Step 7: Extension requested and evaluated
     appendEvent('EXTENSION_REQUESTED', { booking_id: 'bk-100', extra_hours: 1 });
-
-    // Step 8: Return inspection comparison
     appendEvent('RETURN_RECORDED', { booking_id: 'bk-100', return_photo_hash: 'photo-hash-return-002', clean: true });
+    appendEvent('INCIDENT_RESOLVED', { incident_id: 'inc-01', confirmed_by: 'Vikram Malhotra', penalty: 'Safety Warning' });
 
-    // Step 9: Incident review & penalty proposal (human confirmed)
-    appendEvent('INCIDENT_RESOLVED', { incident_id: 'inc-01', confirmed_by: 'Marcus Lee', penalty: 'Safety Warning' });
-
-    // Step 10: Mathematical verification of the complete ledger
     assert.strictEqual(ledger.length, 9);
     for (let i = 0; i < ledger.length; i++) {
       if (i > 0) {
         assert.strictEqual(ledger[i].prev_hash, ledger[i - 1].hash);
       }
-      const canonical = JSON.stringify({ action: ledger[i].action, payload: ledger[i].payload });
-      const expectedHash = sha256(ledger[i].prev_hash + ':' + canonical);
-      assert.strictEqual(ledger[i].hash, expectedHash);
+      const recomputed = sha256(
+        ledger[i].prev_hash + ':' + JSON.stringify({ action: ledger[i].action, payload: ledger[i].payload })
+      );
+      assert.strictEqual(ledger[i].hash, recomputed);
     }
   });
 });

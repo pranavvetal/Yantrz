@@ -58,9 +58,11 @@ export default function ResourceQRPlacardPage() {
       <div className="bg-white rounded-3xl border-2 border-slate-900 p-8 max-w-md w-full shadow-2xl print:shadow-none print:border-4 print:max-w-full text-center">
         {/* Header */}
         <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white font-black text-base flex items-center justify-center">
-            L
-          </div>
+          <img
+            src="/logo.png"
+            alt="Yantrz logo"
+            className="w-8 h-8 rounded-[3px] object-contain bg-[#06090f] p-0.5"
+          />
           <span className="text-xl font-black text-slate-900 tracking-tight">Yantrz</span>
         </div>
 

@@ -6,21 +6,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        labloop: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-        },
+        ink: '#23272e',
+        amberAccent: '#e0a82e',
+        coolGray: '#d8dce3',
+        surface: '#f2f3f5',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-source-serif)', 'Source Serif 4', 'Georgia', 'serif'],
+      },
+      borderRadius: {
+        editorial: '3px',
       },
     },
   },

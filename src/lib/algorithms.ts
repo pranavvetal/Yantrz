@@ -1,10 +1,10 @@
 // ============================================================
-// Yantrz — Fair-Share & Priority Engine
+// Yantrz — Fair-Use Quotas & Waitlist Helpers
 // ============================================================
 
 import type { PurposeType } from './types';
 
-// Base weights for different booking purposes
+// Purpose labels for booking requests
 export const PURPOSE_WEIGHTS: Record<PurposeType, number> = {
   course_project: 50,
   research: 45,
@@ -14,29 +14,6 @@ export const PURPOSE_WEIGHTS: Record<PurposeType, number> = {
 
 // Daily cap per user (hours) before being waitlisted
 export const DEFAULT_DAILY_HOUR_CAP = 10;
-
-export interface FairShareContext {
-  fair_share_score: number;
-  weekly_booked_hours: number;
-  no_show_count: number;
-  purpose_type: PurposeType;
-}
-
-/**
- * Calculate the priority score for a booking request.
- *
- * Formula:
- *   Priority = PurposeWeight + FairShareScore - (WeeklyHours * 2) - (NoShows * 15)
- *
- * Higher scores get priority in the waitlist and approval queue.
- */
-export function calculatePriorityScore(ctx: FairShareContext): number {
-  const base = PURPOSE_WEIGHTS[ctx.purpose_type] ?? 20;
-  const fairShare = ctx.fair_share_score ?? 100;
-  const weeklyPenalty = (ctx.weekly_booked_hours ?? 0) * 2;
-  const noShowPenalty = (ctx.no_show_count ?? 0) * 15;
-  return Math.max(0, Math.round(base + fairShare - weeklyPenalty - noShowPenalty));
-}
 
 /**
  * Check whether a user has exceeded their daily usage quota.
@@ -56,7 +33,6 @@ export function exceedsDailyQuota(
 export function explainDecision(
   status: 'approved' | 'waitlisted' | 'rejected' | 'pending_review',
   ctx: {
-    priority_score?: number;
     position?: number;
     reason?: string;
     max_per_day?: number;
@@ -64,42 +40,34 @@ export function explainDecision(
     eligible?: boolean;
   }
 ): { explanation_code: string; message: string } {
-  const score = ctx.priority_score ?? 0;
-
   switch (status) {
     case 'pending_review':
       return {
         explanation_code: 'PENDING_HUMAN_REVIEW',
-        message: `Request submitted for owner/manager review. Priority score is ${score}.`,
+        message: 'Request submitted for owner/manager review.',
       };
     case 'approved':
-      if (score >= 70) {
-        return {
-          explanation_code: 'APPROVED_HIGH_PRIORITY',
-          message: `Approved. Your priority score is ${score} — strong academic/startup need and clean usage record.`,
-        };
-      }
       return {
         explanation_code: 'APPROVED_STANDARD',
-        message: `Approved. Your priority score is ${score} — within fair usage limits.`,
+        message: 'Approved — prerequisites verified and within fair usage limits.',
       };
 
     case 'waitlisted':
       if (ctx.max_per_day && ctx.daily_bookings !== undefined && ctx.daily_bookings >= ctx.max_per_day) {
         return {
           explanation_code: 'WAITLISTED_DAILY_QUOTA_EXCEEDED',
-          message: `Waitlisted: you've used your daily quota of ${ctx.max_per_day} bookings. Position #${ctx.position ?? '?'}. Your priority score is ${score}.`,
+          message: `Waitlisted: you've used your daily quota of ${ctx.max_per_day} bookings. Position #${ctx.position ?? '?'}.`,
         };
       }
       if (ctx.reason === 'hourly_cap') {
         return {
           explanation_code: 'WAITLISTED_HOURLY_CAP_REACHED',
-          message: `Waitlisted: this resource is fully booked for your requested slot. Position #${ctx.position ?? '?'}. Your priority score is ${score}.`,
+          message: `Waitlisted: this resource is fully booked for your requested slot. Position #${ctx.position ?? '?'}.`,
         };
       }
       return {
         explanation_code: 'WAITLISTED_CAPACITY_FULL',
-        message: `Waitlisted: resource capacity reached. Position #${ctx.position ?? '?'}. Your priority score is ${score}.`,
+        message: `Waitlisted: resource capacity reached. Position #${ctx.position ?? '?'}.`,
       };
 
     case 'rejected':
@@ -117,28 +85,12 @@ export function explainDecision(
 }
 
 /**
- * Compute the waitlist position for a new entry.
- * Lower position = higher priority (sorted by priority score descending, then created_at).
+ * Compute the FIFO waitlist position for a new entry.
  */
 export function computeWaitlistPosition(
-  existingEntries: { priority_score: number; created_at: string }[],
-  newScore: number
+  existingEntries: { created_at: string }[]
 ): number {
-  let position = 1;
-  for (const entry of existingEntries) {
-    if (entry.priority_score >= newScore) {
-      position++;
-    }
-  }
-  return position;
-}
-
-/**
- * Apply no-show penalty to a user's fair share score.
- * Reduces priority for future bookings — reviewable by a manager.
- */
-export function applyNoShowPenalty(currentScore: number, currentNoShows: number): number {
-  return Math.max(0, currentScore - currentNoShows * 15);
+  return existingEntries.length + 1;
 }
 
 /**

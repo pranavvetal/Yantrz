@@ -5,8 +5,8 @@
 "use client";
 
 import React, { useState } from 'react';
-import Link from 'next/navigation';
 import { useRouter, usePathname } from 'next/navigation';
+import { Bell, LogOut, Menu, X } from 'lucide-react';
 import { useAppContext } from '@/lib/context';
 import { User } from '@/lib/types';
 
@@ -48,13 +48,13 @@ export const Navbar: React.FC<NavbarProps> = () => {
     { name: 'Audit Trail', path: '/audit', roles: ['student', 'faculty', 'researcher', 'owner', 'manager', 'admin'] },
   ].filter((link) => link.roles.includes(role));
 
-  const roleColors: Record<string, string> = {
-    student: 'bg-blue-100 text-blue-800 border-blue-200',
-    faculty: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    researcher: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-    owner: 'bg-purple-100 text-purple-800 border-purple-200',
-    manager: 'bg-amber-100 text-amber-800 border-amber-200',
-    admin: 'bg-rose-100 text-rose-800 border-rose-200',
+  const roleBadgeClass: Record<string, string> = {
+    student: 'bg-[#f2f3f5] text-[#23272e] border-[#c5cbd5]',
+    faculty: 'bg-[#fef7e6] text-[#7c5608] border-[#ecd18d]',
+    researcher: 'bg-[#eef2f6] text-[#23272e] border-[#c5cbd5]',
+    owner: 'bg-[#fef7e6] text-[#7c5608] border-[#e0a82e]',
+    manager: 'bg-[#23272e] text-white border-[#23272e]',
+    admin: 'bg-[#23272e] text-[#e0a82e] border-[#23272e]',
   };
 
   const handleNavigate = (path: string) => {
@@ -68,36 +68,38 @@ export const Navbar: React.FC<NavbarProps> = () => {
   };
 
   return (
-    <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <nav className="bg-white border-b border-[#c5cbd5] sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           {/* Logo & Desktop Nav Links */}
           <div className="flex items-center">
-            <div
-              className="flex-shrink-0 flex items-center cursor-pointer gap-2.5 mr-6"
+            <button
+              type="button"
+              className="flex-shrink-0 flex items-center gap-2.5 mr-6 text-left"
               onClick={() => handleNavigate('/')}
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-500/25">
-                Y
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-black bg-gradient-to-r from-slate-900 to-indigo-900 bg-clip-text text-transparent leading-none">
-                  Yantrz
-                </span>
-              </div>
-            </div>
+              <img
+                src="/logo.png"
+                alt="Yantrz logo"
+                className="w-8 h-8 rounded-[3px] object-contain bg-[#06090f] p-0.5 border border-[#23272e]"
+              />
+              <span className="font-serif text-lg font-bold tracking-tight text-[#23272e] leading-none">
+                Yantrz
+              </span>
+            </button>
 
-            <div className="hidden lg:flex lg:space-x-1">
+            <div className="hidden lg:flex lg:items-center lg:space-x-1">
               {navLinks.map((link) => {
                 const isActive = pathname === link.path;
                 return (
                   <button
                     key={link.path}
+                    type="button"
                     onClick={() => handleNavigate(link.path)}
-                    className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`editorial-link px-2.5 py-2 text-xs transition-colors ${
                       isActive
-                        ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/60 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        ? 'editorial-link-active font-semibold text-[#23272e]'
+                        : 'font-medium text-[#4b5360] hover:text-[#23272e]'
                     }`}
                   >
                     {link.name}
@@ -112,32 +114,34 @@ export const Navbar: React.FC<NavbarProps> = () => {
             {/* Notification Bell Dropdown */}
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-                className="relative p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition focus:outline-none"
+                className="relative p-2 rounded-[3px] text-[#4b5360] hover:text-[#23272e] hover:bg-[#f2f3f5] transition-colors"
                 aria-label="View notifications"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
+                <Bell className="w-4 h-4" strokeWidth={1.75} />
                 {unreadNotifs.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-rose-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#e0a82e] text-[#23272e] text-[10px] font-bold rounded-[3px] flex items-center justify-center">
                     {unreadNotifs.length}
                   </span>
                 )}
               </button>
 
-              {/* Notification Popover */}
               {notifDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-3 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 px-1">
-                    <span className="text-xs font-bold text-slate-900">Notifications</span>
-                    <span className="text-[10px] text-slate-500 font-medium">
+                <div className="animate-fade-up absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#c5cbd5] rounded-[3px] shadow-lg z-50 p-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#e5e8ee] px-1">
+                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#23272e]">
+                      Notifications
+                    </span>
+                    <span className="text-[11px] text-[#4b5360] font-medium">
                       {unreadNotifs.length} unread
                     </span>
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 my-1">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#e5e8ee] my-1">
                     {notifications.filter((n) => n.user_id === currentUser?.id).length === 0 ? (
-                      <p className="text-xs text-slate-400 py-6 text-center">No notifications yet.</p>
+                      <p className="text-xs text-[#525a66] py-6 text-center">
+                        No notifications yet.
+                      </p>
                     ) : (
                       notifications
                         .filter((n) => n.user_id === currentUser?.id)
@@ -145,23 +149,29 @@ export const Navbar: React.FC<NavbarProps> = () => {
                         .map((notif) => (
                           <div
                             key={notif.id}
-                            className={`p-2.5 text-xs rounded-lg transition ${
-                              notif.is_read ? 'text-slate-500' : 'bg-indigo-50/60 text-slate-900 font-medium'
+                            className={`p-2.5 text-xs transition-colors ${
+                              notif.is_read
+                                ? 'text-[#525a66]'
+                                : 'bg-[#fef7e6]/60 text-[#23272e] font-medium border-l-2 border-l-[#e0a82e]'
                             }`}
                           >
                             <div className="flex justify-between items-start gap-2">
-                              <span className="font-bold text-indigo-900">{notif.title}</span>
-                              <span className="text-[10px] text-slate-400">
-                                {new Date(notif.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              <span className="font-semibold text-[#23272e]">{notif.title}</span>
+                              <span className="text-[10px] text-[#525a66] font-mono">
+                                {new Date(notif.created_at).toLocaleTimeString([], {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                            <p className="text-[11px] text-[#454c57] mt-1 leading-relaxed">
                               {notif.message}
                             </p>
                             {!notif.is_read && (
                               <button
+                                type="button"
                                 onClick={() => markNotificationRead(notif.id)}
-                                className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 mt-1.5"
+                                className="editorial-link text-[10px] font-semibold text-[#23272e] mt-1.5"
                               >
                                 Mark read
                               </button>
@@ -171,53 +181,58 @@ export const Navbar: React.FC<NavbarProps> = () => {
                     )}
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
                       setNotifDropdownOpen(false);
-                      handleNavigate('/my-bookings');
+                      handleNavigate('/notifications');
                     }}
-                    className="w-full text-center py-1.5 text-xs text-indigo-600 font-semibold hover:bg-slate-50 rounded-lg transition"
+                    className="w-full text-center py-2 text-xs text-[#23272e] font-semibold hover:bg-[#f2f3f5] rounded-[3px] border-t border-[#e5e8ee] transition-colors"
                   >
-                    View All in My Bookings →
+                    Open Notification Center →
                   </button>
                 </div>
               )}
             </div>
 
-            {/* User Profile Info & Logout (No Profile Image) */}
+            {/* User Profile Info & Logout */}
             {currentUser ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <div className="hidden sm:block text-left">
-                  <p className="text-xs font-bold text-slate-900 leading-tight">
+              <div className="flex items-center gap-2.5 pl-3 border-l border-[#d0d5dd]">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('/profile')}
+                  className="hidden sm:block text-left hover:opacity-80 transition-opacity"
+                >
+                  <p className="text-xs font-semibold text-[#23272e] leading-tight">
                     {currentUser.full_name || currentUser.name}
                   </p>
-                  <div className="flex items-center gap-1 mt-0.5">
+                  <div className="flex items-center gap-1.5 mt-0.5">
                     <span
-                      className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded border ${
-                        roleColors[currentUser.role] || 'bg-slate-100 text-slate-700 border-slate-200'
+                      className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[3px] border ${
+                        roleBadgeClass[currentUser.role] || 'bg-[#f2f3f5] text-[#23272e] border-[#c5cbd5]'
                       }`}
                     >
                       {currentUser.role}
                     </span>
-                    <span className="text-[9px] font-semibold text-slate-500">
+                    <span className="text-[10px] font-medium text-[#4b5360]">
                       Tier {currentUser.trust_tier}
                     </span>
                   </div>
-                </div>
+                </button>
                 <button
+                  type="button"
                   onClick={handleLogout}
                   title="Logout"
-                  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
+                  className="btn-press p-1.5 text-[#4b5360] hover:text-[#991b1b] rounded-[3px] hover:bg-[#fef2f2] transition-colors"
                   aria-label="Logout"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
+                  <LogOut className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => router.push('/login')}
-                className="bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-indigo-700 transition"
+                className="btn-press bg-[#23272e] hover:bg-[#171a1f] text-white text-xs font-semibold px-3.5 py-2 rounded-[3px]"
               >
                 Sign In
               </button>
@@ -226,17 +241,16 @@ export const Navbar: React.FC<NavbarProps> = () => {
             {/* Mobile Hamburger Button */}
             <div className="flex items-center lg:hidden">
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none"
+                className="p-2 rounded-[3px] text-[#4b5360] hover:text-[#23272e] hover:bg-[#f2f3f5]"
                 aria-label="Open navigation menu"
               >
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  {mobileMenuOpen ? (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                  )}
-                </svg>
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" strokeWidth={1.75} />
+                ) : (
+                  <Menu className="h-5 w-5" strokeWidth={1.75} />
+                )}
               </button>
             </div>
           </div>
@@ -245,29 +259,26 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-5 space-y-3 shadow-lg">
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.path;
-              return (
-                <button
-                  key={link.path}
-                  onClick={() => handleNavigate(link.path)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-sm font-semibold transition ${
-                    isActive
-                      ? 'bg-indigo-50 text-indigo-700 font-bold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  {link.name}
-                </button>
-              );
-            })}
-          </div>
+        <div className="lg:hidden border-t border-[#c5cbd5] bg-white px-4 pt-3 pb-5 space-y-1">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.path;
+            return (
+              <button
+                key={link.path}
+                type="button"
+                onClick={() => handleNavigate(link.path)}
+                className={`w-full text-left px-3 py-2 rounded-[3px] text-sm transition-colors ${
+                  isActive
+                    ? 'bg-[#f2f3f5] border-l-2 border-l-[#e0a82e] text-[#23272e] font-semibold'
+                    : 'text-[#4b5360] hover:text-[#23272e] hover:bg-[#f8f9fa]'
+                }`}
+              >
+                {link.name}
+              </button>
+            );
+          })}
         </div>
       )}
     </nav>
   );
 };
-
-export default Navbar;

@@ -6,12 +6,7 @@ import type { User, Resource, Booking, PurposeType } from './types';
 import { LabloopDB } from './db';
 import { checkEligibility } from './eligibility';
 import {
-  PURPOSE_WEIGHTS,
-  calculatePriorityScore,
-  exceedsDailyQuota,
-  explainDecision,
   computeWaitlistPosition,
-  sumWeeklyHours,
 } from './algorithms';
 
 export interface CheckResult {
@@ -30,8 +25,6 @@ export interface SuggestedSlot {
 export interface BookingEvaluationResult {
   outcome: 'pending_review' | 'waitlisted' | 'rejected';
   checks: CheckResult[];
-  priority_score: number;
-  score_breakdown: Record<string, number>;
   explanation_code: string;
   message: string;
   position?: number;
@@ -116,26 +109,6 @@ export function evaluateBookingRequest(
 
   const durationHours = (end.getTime() - start.getTime()) / 3600000;
 
-  // Compute Priority Score
-  const baseWeight = PURPOSE_WEIGHTS[purpose_type] || 20;
-  const fairShare = user.fair_share_score ?? 100;
-  const weeklyUsagePenalty = (user.weekly_booked_hours ?? 0) * 2;
-  const noShowPenalty = (user.no_show_count ?? 0) * 15;
-  const waitingBoost = 5;
-  const priority_score = Math.max(
-    0,
-    Math.round(baseWeight + fairShare - weeklyUsagePenalty - noShowPenalty + waitingBoost)
-  );
-
-  const score_breakdown: Record<string, number> = {
-    purpose_weight: baseWeight,
-    fair_share_score: fairShare,
-    weekly_usage_penalty: -weeklyUsagePenalty,
-    no_show_penalty: -noShowPenalty,
-    waiting_time_boost: waitingBoost,
-    net_score: priority_score,
-  };
-
   // -----------------------------------------------------------
   // a) Hard Rejects
   // -----------------------------------------------------------
@@ -146,8 +119,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_INVALID_TIME',
       message: 'Rejected: Reservation timestamps are invalid or unparseable.',
     };
@@ -158,8 +129,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_INVALID_INTERVAL',
       message: 'Rejected: Reservation end time must be chronologically after start time.',
     };
@@ -170,8 +139,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_PAST_TIME',
       message: 'Rejected: You cannot book a slot in the past.',
     };
@@ -193,8 +160,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_INELIGIBLE',
       message: `Rejected: Ineligible to book ${resource.name}. ${failedChecks.map((f) => f.detail).join(' ')}`,
     };
@@ -211,8 +176,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_RESOURCE_UNAVAILABLE',
       message: `Rejected: ${resource.name} is currently under maintenance or calibration.`,
     };
@@ -237,8 +200,6 @@ export function evaluateBookingRequest(
       return {
         outcome: 'rejected',
         checks,
-        priority_score,
-        score_breakdown,
         explanation_code: 'REJECTED_OUTSIDE_OPERATING_HOURS',
         message: `Rejected: Requested time falls outside facility operating hours (${resource.operating_hours.start} - ${resource.operating_hours.end}).`,
       };
@@ -256,8 +217,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_EXCEEDS_MAX_HOURS',
       message: `Rejected: Requested booking duration of ${durationHours} hours exceeds per-booking cap of ${resource.max_booking_hours} hours.`,
     };
@@ -285,8 +244,6 @@ export function evaluateBookingRequest(
     return {
       outcome: 'rejected',
       checks,
-      priority_score,
-      score_breakdown,
       explanation_code: 'REJECTED_USER_DOUBLE_BOOKED',
       message: 'Rejected: You are already confirmed on another campus asset during this window. Concurrent bookings are disallowed.',
     };
@@ -309,18 +266,16 @@ export function evaluateBookingRequest(
     });
 
     const waitlistEntries = (db.waitlist || []).filter((w: any) => w.resource_id === resource.id);
-    const position = computeWaitlistPosition(waitlistEntries, priority_score);
+    const position = computeWaitlistPosition(waitlistEntries);
     const suggested_slots = findNearestFreeSlots(resource, start, durationHours, db.bookings || []);
 
     return {
       outcome: 'waitlisted',
       checks,
-      priority_score,
-      score_breakdown,
       position,
       suggested_slots,
       explanation_code: 'WAITLISTED_SLOT_CONFLICT',
-      message: `Waitlisted: Requested window is reserved by another lab session. You are placed in position #${position} on the explainable waitlist based on your priority score (${priority_score}).`,
+      message: `Waitlisted: Requested window is reserved by another lab session. You are placed in position #${position} on the explainable waitlist (first-come, first-served).`,
     };
   }
 
@@ -349,13 +304,11 @@ export function evaluateBookingRequest(
     });
 
     const waitlistEntries = (db.waitlist || []).filter((w: any) => w.resource_id === resource.id);
-    const position = computeWaitlistPosition(waitlistEntries, priority_score);
+    const position = computeWaitlistPosition(waitlistEntries);
 
     return {
       outcome: 'waitlisted',
       checks,
-      priority_score,
-      score_breakdown,
       position,
       explanation_code: 'WAITLISTED_DAILY_CAP_REACHED',
       message: `Waitlisted: You or your registered team have used your daily fair-share cap of ${dailyCap} bookings. Position #${position}.`,
@@ -371,9 +324,7 @@ export function evaluateBookingRequest(
   return {
     outcome: 'pending_review',
     checks,
-    priority_score,
-    score_breakdown,
     explanation_code: 'PENDING_HUMAN_REVIEW',
-    message: `Request routed for owner verification. Explainable priority score: ${priority_score}. Human review required.`,
+    message: `Request routed for owner verification. Human review required.`,
   };
 }

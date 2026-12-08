@@ -145,23 +145,23 @@ export default function ReturnPage() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#f2f3f5] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f3f5] flex flex-col font-sans">
       <Navbar />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#cfd5df]">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#23272e]">
               Return Inspection & Equipment Checkout
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-xs sm:text-sm text-[#4b5360] mt-1">
               Side-by-side condition comparison with check-in baseline and cryptographic return verification.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function ReturnPage() {
           {selectedBooking && (
             <button
               onClick={() => setShowExtensionModal(true)}
-              className="px-4 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-xl text-xs font-bold transition shadow-xs"
+              className="px-4 py-2 bg-[#f2f3f5] text-[#23272e] border border-[#c5cbd5] border border-indigo-200 hover:bg-indigo-100 rounded-[3px] text-xs font-bold transition shadow-xs"
             >
               ⏱ Need More Time? Request Extension
             </button>
@@ -177,13 +177,13 @@ export default function ReturnPage() {
         </div>
 
         {extensionNotice && (
-          <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-2">
+          <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-[3px] text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-2">
             <span>✓</span> {extensionNotice}
           </div>
         )}
 
         {returnSuccess && (
-          <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-3">
+          <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-[3px] text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-3">
             <span className="text-2xl">✓</span>
             <div>
               <p>Return inspection confirmed! Session closed cleanly.</p>
@@ -196,12 +196,12 @@ export default function ReturnPage() {
 
         {/* Active Booking Selector */}
         {activeBookings.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-400 mt-8">
+          <div className="bg-white rounded-[3px] border border-[#cfd5df] p-12 text-center text-xs text-[#525a66] mt-8">
             <p className="text-base font-bold text-slate-700">No active sessions in your custody</p>
             <p className="mt-1">You must check in via QR before initiating a return inspection.</p>
             <button
               onClick={() => router.push('/checkin')}
-              className="mt-4 px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-xs hover:bg-indigo-700 transition"
+              className="mt-4 px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-[3px] text-xs hover:bg-indigo-700 transition"
             >
               Go to Check-in →
             </button>
@@ -219,14 +219,14 @@ export default function ReturnPage() {
                     <div
                       key={b.id}
                       onClick={() => setSelectedBookingId(b.id)}
-                      className={`p-4 rounded-2xl border cursor-pointer text-xs ${
+                      className={`p-4 rounded-[3px] border cursor-pointer text-xs ${
                         selectedBookingId === b.id
                           ? 'bg-indigo-50 border-indigo-500 font-bold'
-                          : 'bg-white border-slate-200'
+                          : 'bg-white border-[#cfd5df]'
                       }`}
                     >
                       <span>Booking {b.id}</span>
-                      <span className="block text-[11px] text-slate-500 mt-0.5">
+                      <span className="block text-[11px] text-[#4b5360] mt-0.5">
                         Due: {new Date(b.end_time).toLocaleTimeString()}
                       </span>
                     </div>
@@ -238,20 +238,20 @@ export default function ReturnPage() {
             {/* Side-by-Side Comparison Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Left Column: Check-in Baseline */}
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs text-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-white rounded-[3px] border border-[#cfd5df] p-6 shadow-xs text-xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#e5e8ee]">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-[#525a66] uppercase tracking-wider block">
                       Baseline State
                     </span>
-                    <h3 className="text-base font-bold text-slate-900">Check-in Report</h3>
+                    <h3 className="text-base font-bold text-[#23272e]">Check-in Report</h3>
                   </div>
                   <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
                     Certified Baseline
                   </span>
                 </div>
 
-                <div className="h-44 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 relative">
+                <div className="h-44 bg-slate-100 rounded-[3px] overflow-hidden border border-[#cfd5df] relative">
                   <img
                     src={
                       checkInReport?.photos?.[0] ||
@@ -266,7 +266,7 @@ export default function ReturnPage() {
                   </span>
                 </div>
 
-                <div className="space-y-1 text-[11px] text-slate-600">
+                <div className="space-y-1 text-[11px] text-[#3a404a]">
                   <p>
                     <strong>Timestamp:</strong>{' '}
                     {checkInReport ? new Date(checkInReport.recorded_at).toLocaleTimeString() : 'Baseline Start'}
@@ -277,7 +277,7 @@ export default function ReturnPage() {
                 </div>
 
                 {checkInReport?.checklist_items && (
-                  <div className="space-y-1.5 pt-2 border-t border-slate-100 text-[11px]">
+                  <div className="space-y-1.5 pt-2 border-t border-[#e5e8ee] text-[11px]">
                     <span className="font-bold text-slate-700 block">Baseline Checklist:</span>
                     {checkInReport.checklist_items.map((item, idx) => (
                       <div key={idx} className="flex items-center gap-1.5 text-emerald-800">
@@ -290,13 +290,13 @@ export default function ReturnPage() {
               </div>
 
               {/* Right Column: Return Condition Checklist */}
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs text-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-white rounded-[3px] border border-[#cfd5df] p-6 shadow-xs text-xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#e5e8ee]">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-[#525a66] uppercase tracking-wider block">
                       Current Checkout State
                     </span>
-                    <h3 className="text-base font-bold text-slate-900">Return Inspection</h3>
+                    <h3 className="text-base font-bold text-[#23272e]">Return Inspection</h3>
                   </div>
                   <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
                     Active Session
@@ -313,10 +313,10 @@ export default function ReturnPage() {
                     accept="image/*"
                     capture="environment"
                     onChange={handlePhotoUpload}
-                    className="block w-full text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 rounded-2xl p-2 bg-slate-50"
+                    className="block w-full text-[#4b5360] file:mr-4 file:py-2.5 file:px-4 file:rounded-[3px] file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-[#23272e] hover:file:bg-indigo-100 cursor-pointer border border-[#cfd5df] rounded-[3px] p-2 bg-[#f2f3f5]"
                   />
                   {photoDataUrl && (
-                    <div className="mt-2 h-36 rounded-xl overflow-hidden border border-slate-200 relative">
+                    <div className="mt-2 h-36 rounded-[3px] overflow-hidden border border-[#cfd5df] relative">
                       <img src={photoDataUrl} alt="Return state" className="w-full h-full object-cover" />
                       <span className="absolute bottom-2 left-2 bg-emerald-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                         ✓ Return Photo Captured
@@ -326,13 +326,13 @@ export default function ReturnPage() {
                 </div>
 
                 {/* Return Checklist */}
-                <div className="space-y-2 pt-2 border-t border-slate-100">
+                <div className="space-y-2 pt-2 border-t border-[#e5e8ee]">
                   <span className="font-bold text-slate-700 block">Clean &amp; Safe Shutdown Checklist:</span>
                   {returnChecklist.map((item, idx) => (
                     <label
                       key={idx}
-                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
-                        item.ok ? 'bg-emerald-50/50 border-emerald-200 text-slate-900' : 'bg-rose-50 border-rose-300 text-rose-900'
+                      className={`flex items-start gap-2.5 p-2.5 rounded-[3px] border transition-all cursor-pointer ${
+                        item.ok ? 'bg-emerald-50/50 border-emerald-200 text-[#23272e]' : 'bg-rose-50 border-rose-300 text-rose-900'
                       }`}
                     >
                       <input
@@ -356,12 +356,12 @@ export default function ReturnPage() {
                     placeholder="Confirm power shutdown, area swept, waste disposed..."
                     value={returnNotes}
                     onChange={(e) => setReturnNotes(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-900 focus:outline-none"
+                    className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2 text-[#23272e] focus:outline-none"
                   />
                 </div>
 
                 {hasAbnormality && (
-                  <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-rose-900 text-[11px] font-semibold">
+                  <div className="p-3 bg-rose-50 border border-rose-300 rounded-[3px] text-rose-900 text-[11px] font-semibold">
                     ⚠ Damage or cleaning issue detected! Clicking submit will route this session to Incident Dispute Review.
                   </div>
                 )}
@@ -369,12 +369,12 @@ export default function ReturnPage() {
                 <button
                   onClick={handleCompleteReturn}
                   disabled={isSubmittingReturn || !photoDataUrl}
-                  className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md ${
+                  className={`w-full py-3.5 rounded-[3px] font-bold text-xs uppercase tracking-wider transition shadow-md ${
                     photoDataUrl
                       ? hasAbnormality
                         ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20'
                         : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                      : 'bg-slate-200 text-[#525a66] cursor-not-allowed'
                   }`}
                 >
                   {isSubmittingReturn
@@ -391,11 +391,11 @@ export default function ReturnPage() {
         {/* Session Extension Modal */}
         {showExtensionModal && selectedBooking && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="bg-white rounded-[3px] p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
+              <h3 className="text-base font-bold text-[#23272e]">
                 Request Session Extension
               </h3>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-[#3a404a] leading-relaxed">
                 Extensions verify that the subsequent slot is free without conflict and notify the equipment owner for instant approval.
               </p>
 
@@ -406,7 +406,7 @@ export default function ReturnPage() {
                 <select
                   value={extensionHours}
                   onChange={(e) => setExtensionHours(Number(e.target.value))}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold cursor-pointer"
+                  className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2.5 font-bold cursor-pointer"
                 >
                   <option value={1}>+1 Hour (₹{resource?.hourly_rate})</option>
                   <option value={2}>+2 Hours (₹{(resource?.hourly_rate || 0) * 2})</option>
@@ -417,7 +417,7 @@ export default function ReturnPage() {
                 <button
                   type="button"
                   onClick={() => setShowExtensionModal(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl font-bold text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 border border-[#cfd5df] rounded-[3px] font-bold text-[#3a404a] hover:bg-[#f2f3f5]"
                 >
                   Cancel
                 </button>
@@ -425,7 +425,7 @@ export default function ReturnPage() {
                   type="button"
                   disabled={isRequestingExtension}
                   onClick={handleExtension}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition"
+                  className="px-5 py-2 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] font-bold transition"
                 >
                   {isRequestingExtension ? 'Checking Conflicts...' : 'Request Extension'}
                 </button>

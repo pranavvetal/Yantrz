@@ -34,7 +34,6 @@ CREATE TABLE users (
     role user_role NOT NULL DEFAULT 'student',
     avatar_url TEXT,
     trust_tier INT NOT NULL DEFAULT 0 CHECK (trust_tier BETWEEN 0 AND 3),
-    fair_share_score INT NOT NULL DEFAULT 100,
     no_show_count INT NOT NULL DEFAULT 0,
     weekly_booked_hours NUMERIC(5,2) NOT NULL DEFAULT 0.0,
     on_time_returns INT NOT NULL DEFAULT 0,
@@ -105,8 +104,6 @@ CREATE TABLE bookings (
     purpose TEXT NOT NULL,
     purpose_type purpose_type NOT NULL DEFAULT 'course_project',
     status booking_status NOT NULL DEFAULT 'pending',
-    priority_score INT DEFAULT 50,
-    score_breakdown JSONB DEFAULT '{}',
     explanation_code TEXT NOT NULL,
     message TEXT NOT NULL,
     decision_by TEXT REFERENCES users(id),
@@ -127,7 +124,6 @@ CREATE TABLE waitlist (
     resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     position INT NOT NULL,
-    priority_score INT NOT NULL,
     explanation TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

@@ -107,9 +107,6 @@ export default function BookingDetailPage() {
               <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase border border-indigo-200">
                 {booking.status.replace('_', ' ')}
               </span>
-              <span className="text-xs text-slate-500 block mt-1 font-medium">
-                Fairness Priority: <strong>{booking.priority_score} pts</strong>
-              </span>
             </div>
           </div>
 

@@ -143,14 +143,6 @@ export default function ProfilePage() {
                   Tier {currentUser.trust_tier}
                 </span>
               </div>
-              <div className="bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200 text-center">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Fair-Share Score
-                </span>
-                <span className="text-lg font-black text-indigo-700">
-                  {currentUser.fair_share_score} pts
-                </span>
-              </div>
             </div>
           </div>
 

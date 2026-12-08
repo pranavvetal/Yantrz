@@ -130,128 +130,137 @@ export default function OwnerDashboard() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#f2f3f5] flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-[#23272e] border-t-[#e0a82e] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f3f5] text-[#23272e] flex flex-col font-sans">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-          <div>
-            <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-800 border border-purple-200 px-3 py-1 rounded-full text-xs font-semibold mb-2">
-              <span>Equipment Director Portal</span>
-              <span>•</span>
-              <span>{currentUser?.full_name} ({currentUser?.role})</span>
+      {/* Editorial Header Band */}
+      <header className="bg-[#d8dce3] border-b border-[#c2c8d2] py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="animate-fade-up flex items-center gap-2.5">
+              <span className="w-6 h-[2px] bg-[#e0a82e] inline-block shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3a404a]">
+                EQUIPMENT DIRECTOR PORTAL • {currentUser?.full_name} ({currentUser?.role})
+              </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-              Lab Management & Review Queue
+            <h1 className="animate-fade-up font-serif text-3xl font-semibold text-[#23272e]">
+              Lab Management &amp; Review Queue.
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Human oversight hub: Review competing requests, enforce fair allocation, control fleet states, and inspect safety reports.
+            <p className="animate-fade-up text-xs sm:text-sm text-[#3a404a]">
+              Review booking requests with written audit justifications, control fleet availability, and manage Supervisor PINs.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => router.push('/owner/resources/new')}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+              className="btn-press px-4 py-2.5 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] text-xs font-semibold"
             >
               + List New Asset
             </button>
             <button
+              type="button"
               onClick={() => router.push('/owner/incidents')}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition border border-slate-200"
+              className="btn-press px-4 py-2.5 bg-white hover:bg-[#f8f9fa] text-[#23272e] border border-[#c5cbd5] rounded-[3px] text-xs font-semibold"
             >
               Open Incidents
             </button>
           </div>
         </div>
+      </header>
 
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
         {/* Action Notice */}
         {actionNotice && (
-          <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-2">
-            <span>✓</span> {actionNotice}
+          <div className="animate-fade-up mb-6 p-4 bg-white border border-[#15803d] border-l-4 border-l-[#15803d] rounded-[3px] text-[#23272e] text-xs font-semibold shadow-xs flex items-center gap-2">
+            <span className="text-[#15803d]">✓</span> {actionNotice}
           </div>
         )}
 
         {/* KPI Snapshot Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8">
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="editorial-card p-5">
+            <span className="text-[10px] font-semibold text-[#4b5360] uppercase tracking-[0.1em] block">
               Pending Review
             </span>
-            <span className="text-2xl font-black text-amber-600 mt-1 block">
+            <span className="font-serif text-2xl font-bold text-[#23272e] mt-1 block">
               {pendingRequests.length}
             </span>
-            <span className="text-[11px] text-slate-500">Requires owner sign-off</span>
+            <span className="text-[11px] text-[#454c57]">Requires owner sign-off</span>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="editorial-card p-5">
+            <span className="text-[10px] font-semibold text-[#4b5360] uppercase tracking-[0.1em] block">
               Active Sessions
             </span>
-            <span className="text-2xl font-black text-indigo-700 mt-1 block">
+            <span className="font-serif text-2xl font-bold text-[#23272e] mt-1 block">
               {activeSessions.length}
             </span>
-            <span className="text-[11px] text-slate-500">In physical lab use</span>
+            <span className="text-[11px] text-[#454c57]">In physical lab use</span>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="editorial-card p-5">
+            <span className="text-[10px] font-semibold text-[#4b5360] uppercase tracking-[0.1em] block">
               Managed Assets
             </span>
-            <span className="text-2xl font-black text-slate-900 mt-1 block">
+            <span className="font-serif text-2xl font-bold text-[#23272e] mt-1 block">
               {myResources.length}
             </span>
-            <span className="text-[11px] text-slate-500">In campus inventory</span>
+            <span className="text-[11px] text-[#454c57]">In campus inventory</span>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="editorial-card p-5">
+            <span className="text-[10px] font-semibold text-[#4b5360] uppercase tracking-[0.1em] block">
               Overdue Flagged
             </span>
-            <span className="text-2xl font-black text-rose-600 mt-1 block">
+            <span className="font-serif text-2xl font-bold text-[#991b1b] mt-1 block">
               {activeSessions.filter((b) => b.status === 'overdue').length}
             </span>
-            <span className="text-[11px] text-slate-500">Escalated holding</span>
+            <span className="text-[11px] text-[#454c57]">Escalated holding</span>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 mt-8 pb-2 scrollbar-none">
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#cfd5df] mt-8 scrollbar-none">
           {[
             { id: 'pending', label: 'Review Queue', count: pendingRequests.length },
-            { id: 'sessions', label: "Active Sessions & Overdue", count: activeSessions.length },
+            { id: 'sessions', label: 'Active Sessions & Overdue', count: activeSessions.length },
             { id: 'fleet', label: 'Fleet Control & Status', count: myResources.length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                activeTab === tab.id
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === tab.id ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                {tab.count}
-              </span>
-            </button>
-          ))}
+          ].map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`px-3.5 py-2.5 text-xs whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
+                  isActive
+                    ? 'border-[#e0a82e] font-semibold text-[#23272e]'
+                    : 'border-transparent font-medium text-[#4b5360] hover:text-[#23272e]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] bg-white border border-[#cfd5df] text-[#23272e]">
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* TAB 1: Pending Review Queue */}
         {activeTab === 'pending' && (
           <div className="mt-6 space-y-4">
             {pendingRequests.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-400">
+              <div className="bg-white rounded-[3px] border border-[#cfd5df] p-12 text-center text-xs text-[#525a66]">
                 All booking requests for your equipment have been reviewed!
               </div>
             ) : (
@@ -266,7 +275,7 @@ export default function OwnerDashboard() {
                 return (
                   <div
                     key={req.id}
-                    className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col lg:flex-row lg:items-start justify-between gap-6"
+                    className="bg-white rounded-[3px] border border-[#cfd5df] p-6 shadow-xs flex flex-col lg:flex-row lg:items-start justify-between gap-6"
                   >
                     {/* Left: Requester Identity & Purpose */}
                     <div className="flex-1 space-y-3 text-xs">
@@ -278,7 +287,7 @@ export default function OwnerDashboard() {
                         />
                         <div>
                           <div className="flex items-center gap-2">
-                            <h2 className="text-base font-bold text-slate-900">{requester?.full_name}</h2>
+                            <h2 className="text-base font-bold text-[#23272e]">{requester?.full_name}</h2>
                             <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
                               {requester?.role}
                             </span>
@@ -286,19 +295,19 @@ export default function OwnerDashboard() {
                               Tier {requester?.trust_tier}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500">{requester?.email}</p>
+                          <p className="text-[11px] text-[#4b5360]">{requester?.email}</p>
                         </div>
                       </div>
 
                       {/* Equipment & Window */}
-                      <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="bg-[#f2f3f5] p-3.5 rounded-[3px] border border-[#e5e8ee] grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Equipment</span>
-                          <span className="font-bold text-slate-800">{res?.name}</span>
+                          <span className="text-[10px] font-bold text-[#525a66] uppercase block">Equipment</span>
+                          <span className="font-bold text-[#23272e]">{res?.name}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Window</span>
-                          <span className="font-bold text-slate-800">
+                          <span className="text-[10px] font-bold text-[#525a66] uppercase block">Window</span>
+                          <span className="font-bold text-[#23272e]">
                             {new Date(req.start_time).toLocaleDateString([], { month: 'short', day: 'numeric' })}{' '}
                             • {new Date(req.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
                             {new Date(req.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -308,17 +317,17 @@ export default function OwnerDashboard() {
 
                       {/* Purpose */}
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                        <span className="text-[10px] font-bold text-[#525a66] uppercase block mb-1">
                           Purpose ({req.purpose_type.replace('_', ' ')})
                         </span>
-                        <p className="text-slate-700 bg-white p-3 rounded-xl border border-slate-200 italic">
+                        <p className="text-slate-700 bg-white p-3 rounded-[3px] border border-[#cfd5df] italic">
                           &ldquo;{req.purpose}&rdquo;
                         </p>
                       </div>
 
                       {/* Verified Badges Held */}
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                        <span className="text-[10px] font-bold text-[#525a66] uppercase block mb-1">
                           Applicant Badges Held
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -334,34 +343,34 @@ export default function OwnerDashboard() {
                       </div>
                     </div>
 
-                    {/* Middle: Engine Recommendation & Breakdown */}
-                    <div className="w-full lg:w-72 bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100 text-xs space-y-2">
-                      <div className="flex justify-between items-center font-bold text-indigo-950 pb-2 border-b border-indigo-200/60">
-                        <span>Engine Priority:</span>
-                        <span className="text-sm font-black text-indigo-700">{req.priority_score} pts</span>
+                    {/* Middle: Quota & Standing Summary */}
+                    <div className="w-full lg:w-72 bg-[#f2f3f5] p-4 rounded-[3px] border border-[#cfd5df] text-xs space-y-2">
+                      <div className="flex justify-between items-center font-bold text-[#23272e] pb-2 border-b border-[#cfd5df]">
+                        <span>Applicant Standing</span>
+                        <span className="text-xs font-bold text-emerald-700">Tier {requester?.trust_tier ?? 0}</span>
                       </div>
-                      <div className="text-[11px] text-slate-600 space-y-1">
+                      <div className="text-[11px] text-[#3a404a] space-y-1">
                         <div className="flex justify-between">
-                          <span>• Purpose Weight:</span>
-                          <span>+{req.score_breakdown?.purpose_weight ?? 50}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>• Fair-Share Score:</span>
-                          <span>+{req.score_breakdown?.fair_share_score ?? 100}</span>
+                          <span>• Purpose:</span>
+                          <span className="font-semibold capitalize">{req.purpose_type.replace('_', ' ')}</span>
                         </div>
                         <div className="flex justify-between">
                           <span>• Weekly Usage:</span>
-                          <span>{req.score_breakdown?.weekly_usage_penalty ?? -8}</span>
+                          <span>{requester?.weekly_booked_hours ?? 0} / 30 hrs</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>• On-Time Returns:</span>
+                          <span>{requester?.on_time_returns ?? 0}</span>
                         </div>
                         <div className="flex justify-between">
                           <span>• No-Show History:</span>
-                          <span>{requester?.no_show_count ? `-${requester.no_show_count * 15}` : '0'}</span>
+                          <span>{requester?.no_show_count ?? 0}</span>
                         </div>
                       </div>
-                      <div className="pt-2 border-t border-indigo-200/60">
-                        <span className="text-[10px] font-bold text-emerald-800 block">Recommendation:</span>
+                      <div className="pt-2 border-t border-[#cfd5df]">
+                        <span className="text-[10px] font-bold text-emerald-800 block">Status:</span>
                         <span className="text-[11px] text-slate-700 font-medium leading-relaxed block">
-                          Engine suggests Approval (prerequisites verified, within quota).
+                          Prerequisites verified, within daily &amp; weekly quotas.
                         </span>
                       </div>
                     </div>
@@ -374,7 +383,7 @@ export default function OwnerDashboard() {
                           setDecisionAction('approve');
                           setDecisionReason('Prerequisites verified and academic milestone timeline confirmed.');
                         }}
-                        className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm text-center"
+                        className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-[3px] text-xs transition shadow-sm text-center"
                       >
                         Approve Reservation
                       </button>
@@ -385,7 +394,7 @@ export default function OwnerDashboard() {
                           setDecisionAction('reject');
                           setDecisionReason('Equipment capacity reserved for departmental examination.');
                         }}
-                        className="py-2 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs transition text-center"
+                        className="py-2 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-[3px] text-xs transition text-center"
                       >
                         Decline Request
                       </button>
@@ -396,7 +405,7 @@ export default function OwnerDashboard() {
                           setDecisionAction('waitlist');
                           setDecisionReason('Prioritizing senior capstone project deadline.');
                         }}
-                        className="py-2 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold rounded-xl text-xs transition text-center"
+                        className="py-2 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold rounded-[3px] text-xs transition text-center"
                       >
                         Move to Waitlist
                       </button>
@@ -412,7 +421,7 @@ export default function OwnerDashboard() {
         {activeTab === 'sessions' && (
           <div className="mt-6 space-y-4">
             {activeSessions.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-400">
+              <div className="bg-white rounded-[3px] border border-[#cfd5df] p-12 text-center text-xs text-[#525a66]">
                 No active or overdue sessions currently running.
               </div>
             ) : (
@@ -423,13 +432,13 @@ export default function OwnerDashboard() {
                 return (
                   <div
                     key={session.id}
-                    className={`bg-white rounded-3xl border p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${
-                      session.status === 'overdue' ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'
+                    className={`bg-white rounded-[3px] border p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${
+                      session.status === 'overdue' ? 'border-rose-300 bg-rose-50/20' : 'border-[#cfd5df]'
                     }`}
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm">{res?.name}</span>
+                        <span className="font-bold text-[#23272e] text-sm">{res?.name}</span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                             session.status === 'overdue'
@@ -440,10 +449,10 @@ export default function OwnerDashboard() {
                           {session.status}
                         </span>
                       </div>
-                      <p className="text-slate-500 mt-1">
+                      <p className="text-[#4b5360] mt-1">
                         In custody of <strong>{user?.full_name}</strong> ({user?.email})
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-[#4b5360]">
                         Scheduled Return: <strong>{new Date(session.end_time).toLocaleTimeString()}</strong>
                       </p>
                     </div>
@@ -451,13 +460,13 @@ export default function OwnerDashboard() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => router.push(`/bookings/${session.id}`)}
-                        className="px-3.5 py-2 border border-slate-300 rounded-xl font-bold hover:bg-slate-50"
+                        className="px-3.5 py-2 border border-slate-300 rounded-[3px] font-bold hover:bg-[#f2f3f5]"
                       >
                         Session Timeline
                       </button>
                       <button
                         onClick={() => router.push('/owner/incidents')}
-                        className="px-3.5 py-2 bg-rose-600 text-white rounded-xl font-bold hover:bg-rose-700"
+                        className="px-3.5 py-2 bg-rose-600 text-white rounded-[3px] font-bold hover:bg-rose-700"
                       >
                         File Incident
                       </button>
@@ -475,11 +484,11 @@ export default function OwnerDashboard() {
             {myResources.map((res) => (
               <div
                 key={res.id}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
+                className="bg-white rounded-[3px] border border-[#cfd5df] p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-slate-900">{res.name}</span>
+                    <span className="text-base font-bold text-[#23272e]">{res.name}</span>
                     <span
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
                         res.status === 'available'
@@ -490,9 +499,9 @@ export default function OwnerDashboard() {
                       {res.status}
                     </span>
                   </div>
-                  <p className="text-slate-500 mt-0.5">{res.location} • ₹{res.hourly_rate}/hr</p>
+                  <p className="text-[#4b5360] mt-0.5">{res.location} • ₹{res.hourly_rate}/hr</p>
                   {res.requires_supervisor && (
-                    <div className="mt-2 inline-flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-[11px] text-amber-900">
+                    <div className="mt-2 inline-flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-[3px] text-[11px] text-amber-900">
                       <span>Supervisor Check-in PIN:</span>
                       <span className="font-mono font-black tracking-widest">{res.supervisor_pin || 'Not Set'}</span>
                       <button
@@ -503,7 +512,7 @@ export default function OwnerDashboard() {
                           setActionNotice(`Updated Supervisor PIN for ${res.name} to ${newPin}.`);
                           setTimeout(() => setActionNotice(null), 4000);
                         }}
-                        className="text-indigo-700 font-bold hover:underline ml-1"
+                        className="text-[#23272e] font-bold hover:underline ml-1"
                       >
                         Rotate PIN
                       </button>
@@ -518,14 +527,14 @@ export default function OwnerDashboard() {
                       setTargetStatus(res.status === 'available' ? 'maintenance' : 'available');
                       setStatusReason(res.status === 'available' ? 'Scheduled optical recalibration.' : 'Maintenance complete.');
                     }}
-                    className="px-4 py-2 border border-slate-300 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition"
+                    className="px-4 py-2 border border-slate-300 rounded-[3px] font-bold text-slate-700 hover:bg-[#f2f3f5] transition"
                   >
                     Set {res.status === 'available' ? 'Maintenance' : 'Available'}
                   </button>
 
                   <button
                     onClick={() => router.push(`/owner/resources/${res.id}/edit`)}
-                    className="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl font-bold hover:bg-indigo-100 transition"
+                    className="px-4 py-2 bg-[#f2f3f5] text-[#23272e] border border-[#c5cbd5] rounded-[3px] font-bold hover:bg-indigo-100 transition"
                   >
                     Edit
                   </button>
@@ -538,7 +547,7 @@ export default function OwnerDashboard() {
                         setTimeout(() => setActionNotice(null), 4000);
                       }
                     }}
-                    className="px-4 py-2 bg-rose-50 text-rose-700 rounded-xl font-bold hover:bg-rose-100 transition"
+                    className="px-4 py-2 bg-rose-50 text-rose-700 rounded-[3px] font-bold hover:bg-rose-100 transition"
                   >
                     Delete
                   </button>
@@ -551,15 +560,15 @@ export default function OwnerDashboard() {
         {/* Review Decision Modal */}
         {selectedBooking && decisionAction && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 text-xs">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-100">
-                <h3 className="text-base font-bold text-slate-900 capitalize">
+            <div className="bg-white rounded-[3px] p-6 max-w-lg w-full shadow-2xl space-y-4 text-xs">
+              <div className="flex justify-between items-center pb-2 border-b border-[#e5e8ee]">
+                <h3 className="text-base font-bold text-[#23272e] capitalize">
                   {decisionAction} Reservation Request
                 </h3>
-                <span className="text-slate-400 font-mono text-[10px]">{selectedBooking.id}</span>
+                <span className="text-[#525a66] font-mono text-[10px]">{selectedBooking.id}</span>
               </div>
 
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-[#3a404a] leading-relaxed">
                 Provide an explicit reason for this action. Every decision is written to the cryptographic audit trail and communicated to the applicant with full transparency.
               </p>
 
@@ -573,7 +582,7 @@ export default function OwnerDashboard() {
                   placeholder="Enter specific justification for audit record..."
                   value={decisionReason}
                   onChange={(e) => setDecisionReason(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2.5 text-[#23272e] focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -583,21 +592,21 @@ export default function OwnerDashboard() {
                   type="checkbox"
                   checked={isOverride}
                   onChange={(e) => setIsOverride(e.target.checked)}
-                  className="w-4 h-4 text-indigo-600 rounded border-slate-300"
+                  className="w-4 h-4 text-[#23272e] rounded border-slate-300"
                 />
                 <span className="font-semibold text-slate-700 text-[11px]">
                   Flag as Engine Override (Logs OVERRIDE_DECISION in audit trail)
                 </span>
               </label>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#e5e8ee]">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedBooking(null);
                     setDecisionAction(null);
                   }}
-                  className="px-4 py-2 border border-slate-200 rounded-xl font-bold text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 border border-[#cfd5df] rounded-[3px] font-bold text-[#3a404a] hover:bg-[#f2f3f5]"
                 >
                   Cancel
                 </button>
@@ -605,12 +614,12 @@ export default function OwnerDashboard() {
                   type="button"
                   disabled={isProcessing || !decisionReason.trim()}
                   onClick={handleConfirmDecision}
-                  className={`px-5 py-2 text-white rounded-xl font-bold transition ${
+                  className={`px-5 py-2 text-white rounded-[3px] font-bold transition ${
                     decisionAction === 'approve'
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : decisionAction === 'reject'
                       ? 'bg-rose-600 hover:bg-rose-700'
-                      : 'bg-purple-600 hover:bg-purple-700'
+                      : 'bg-[#e0a82e] hover:bg-[#c48f1e] text-[#23272e]'
                   }`}
                 >
                   {isProcessing ? 'Recording...' : `Confirm ${decisionAction}`}
@@ -623,8 +632,8 @@ export default function OwnerDashboard() {
         {/* Fleet Maintenance Modal */}
         {maintenanceResource && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="bg-white rounded-[3px] p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
+              <h3 className="text-base font-bold text-[#23272e]">
                 Change Fleet Status: {maintenanceResource.name}
               </h3>
               <div>
@@ -634,7 +643,7 @@ export default function OwnerDashboard() {
                 <select
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value as any)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold cursor-pointer"
+                  className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2.5 font-bold cursor-pointer"
                 >
                   <option value="available">Available (Operational)</option>
                   <option value="maintenance">Maintenance (Scheduled Calibration)</option>
@@ -652,7 +661,7 @@ export default function OwnerDashboard() {
                   value={statusReason}
                   onChange={(e) => setStatusReason(e.target.value)}
                   placeholder="e.g. Laser diode replacement and chiller fluid change..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -660,14 +669,14 @@ export default function OwnerDashboard() {
                 <button
                   type="button"
                   onClick={() => setMaintenanceResource(null)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl font-bold text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 border border-[#cfd5df] rounded-[3px] font-bold text-[#3a404a] hover:bg-[#f2f3f5]"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmFleetStatus}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition"
+                  className="px-4 py-2 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] font-bold transition"
                 >
                   Update Fleet State
                 </button>

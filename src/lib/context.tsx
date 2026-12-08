@@ -289,7 +289,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       'booking',
       created.id,
       `User ${currentUser?.full_name || currentUser?.id} requested ${booking.purpose}`,
-      { priority_score: booking.priority_score, purpose_type: booking.purpose_type }
+      { purpose_type: booking.purpose_type }
     );
     // Notify owner
     const resource = syncedDb.resources.find((r) => r.id === booking.resource_id);

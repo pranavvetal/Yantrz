@@ -340,7 +340,7 @@ export function removeWaitlistEntry(id: string): void {
 export function recomputeWaitlistPositions(resourceId: string): WaitlistEntry[] {
   const db = getDB();
   const entries = db.waitlist.filter((w) => w.resource_id === resourceId);
-  entries.sort((a, b) => b.priority_score - a.priority_score);
+  entries.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   entries.forEach((e, idx) => {
     e.position = idx + 1;
   });

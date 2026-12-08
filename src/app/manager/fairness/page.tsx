@@ -40,9 +40,6 @@ export default function FairnessDashboard() {
       if (cancels >= 2) {
         signals.push(`Elevated cancellation frequency (${cancels} cancelled bookings)`);
       }
-      if (u.fair_share_score < 70) {
-        signals.push(`Reduced Fair-Share Score (${u.fair_share_score} pts)`);
-      }
 
       return {
         user: u,
@@ -79,30 +76,6 @@ export default function FairnessDashboard() {
       setTimeout(() => setActionNotice(null), 4000);
     } catch (err: any) {
       alert(`Error issuing notice: ${err.message}`);
-    }
-  };
-
-  const handleAdjustScore = async (userId: string, delta: number) => {
-    const targetUser = users.find((u) => u.id === userId);
-    if (!targetUser) return;
-
-    try {
-      const newScore = Math.max(20, Math.min(150, targetUser.fair_share_score + delta));
-      updateUser(userId, { fair_share_score: newScore });
-
-      await logAudit(
-        'FAIR_SHARE_SCORE_ADJUSTED',
-        'user',
-        userId,
-        `Manager ${currentUser?.full_name} adjusted fair-share score of ${targetUser.full_name} from ${targetUser.fair_share_score} to ${newScore}.`,
-        { oldScore: targetUser.fair_share_score, newScore, delta }
-      );
-
-      refreshDB();
-      setActionNotice(`Updated ${targetUser.full_name}'s score to ${newScore} pts.`);
-      setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Error updating score: ${err.message}`);
     }
   };
 
@@ -177,17 +150,11 @@ export default function FairnessDashboard() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-[11px]">
-                    <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                      <span className="text-slate-400 block">Fair-Share Score</span>
-                      <span className="font-black text-indigo-700 text-sm mt-0.5 block">
-                        {user.fair_share_score} pts
-                      </span>
-                    </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-[11px]">
                     <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                       <span className="text-slate-400 block">Weekly Volume</span>
                       <span className="font-bold text-slate-800 text-sm mt-0.5 block">
-                        {weeklyHours} hrs
+                        {weeklyHours} / 30 hrs
                       </span>
                     </div>
                     <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
@@ -227,23 +194,6 @@ export default function FairnessDashboard() {
                   >
                     Issue Usage Advisory
                   </button>
-
-                  <div className="flex gap-1.5">
-                    <button
-                      onClick={() => handleAdjustScore(user.id, -10)}
-                      className="flex-1 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 rounded-xl font-bold text-[10px] transition text-center"
-                      title="Adjust priority score down by 10 points"
-                    >
-                      -10 Pts
-                    </button>
-                    <button
-                      onClick={() => handleAdjustScore(user.id, 10)}
-                      className="flex-1 py-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 rounded-xl font-bold text-[10px] transition text-center"
-                      title="Restore priority score up by 10 points"
-                    >
-                      +10 Pts
-                    </button>
-                  </div>
                 </div>
               </div>
             ))}

@@ -6,9 +6,10 @@
 
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { MapPin, ArrowRight } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
-import { BookingStatus, Booking } from '@/lib/types';
+import { BookingStatus } from '@/lib/types';
 
 export default function MyBookingsPage() {
   const router = useRouter();
@@ -28,7 +29,6 @@ export default function MyBookingsPage() {
   const [cancelReason, setCancelReason] = useState('');
   const [isCancelling, setIsCancelling] = useState(false);
 
-  // Filter bookings for current user
   const userBookings = useMemo(() => {
     return bookings.filter((b) => b.user_id === currentUser?.id);
   }, [bookings, currentUser]);
@@ -65,21 +65,21 @@ export default function MyBookingsPage() {
   };
 
   const getStatusBadge = (status: BookingStatus) => {
-    const config: Record<string, { label: string; bg: string; text: string }> = {
-      pending: { label: 'Pending Review', bg: 'bg-amber-100 border-amber-300', text: 'text-amber-800' },
-      approved: { label: 'Approved ✓', bg: 'bg-emerald-100 border-emerald-300', text: 'text-emerald-800' },
-      checked_in: { label: 'Active (Checked In)', bg: 'bg-indigo-100 border-indigo-300', text: 'text-indigo-800' },
-      overdue: { label: 'Overdue ⚠', bg: 'bg-rose-100 border-rose-300', text: 'text-rose-800' },
-      returned: { label: 'Returned & Closed', bg: 'bg-slate-100 border-slate-300', text: 'text-slate-800' },
-      rejected: { label: 'Declined', bg: 'bg-rose-50 border-rose-200', text: 'text-rose-700' },
-      waitlisted: { label: 'On Waitlist', bg: 'bg-purple-100 border-purple-300', text: 'text-purple-800' },
-      cancelled: { label: 'Cancelled', bg: 'bg-slate-100 border-slate-200', text: 'text-slate-500' },
+    const config: Record<string, { label: string; cls: string }> = {
+      pending: { label: 'Pending Review', cls: 'bg-[#fef7e6] border-[#e0a82e] text-[#7c5608]' },
+      approved: { label: 'Approved', cls: 'bg-[#f0fdf4] border-[#bbf7d0] text-[#15803d]' },
+      checked_in: { label: 'Active (Checked In)', cls: 'bg-[#23272e] border-[#23272e] text-white' },
+      overdue: { label: 'Overdue', cls: 'bg-[#fef2f2] border-[#fecaca] text-[#991b1b]' },
+      returned: { label: 'Returned & Closed', cls: 'bg-[#f2f3f5] border-[#c5cbd5] text-[#23272e]' },
+      rejected: { label: 'Declined', cls: 'bg-[#fef2f2] border-[#fecaca] text-[#991b1b]' },
+      waitlisted: { label: 'On Waitlist', cls: 'bg-[#fef7e6] border-[#e0a82e] text-[#7c5608]' },
+      cancelled: { label: 'Cancelled', cls: 'bg-[#f8f9fa] border-[#e2e5ea] text-[#525a66]' },
     };
 
-    const c = config[status] || { label: status, bg: 'bg-slate-100', text: 'text-slate-700' };
+    const c = config[status] || { label: status, cls: 'bg-[#f2f3f5] border-[#c5cbd5] text-[#23272e]' };
 
     return (
-      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${c.bg} ${c.text}`}>
+      <span className={`px-2.5 py-0.5 rounded-[3px] text-[10px] font-semibold uppercase tracking-wider border ${c.cls}`}>
         {c.label}
       </span>
     );
@@ -87,106 +87,126 @@ export default function MyBookingsPage() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#f2f3f5] flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-[#23272e] border-t-[#e0a82e] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f3f5] text-[#23272e] flex flex-col font-sans">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-              My Reservations & Waitlist
+      {/* Editorial Header Band */}
+      <header className="bg-[#d8dce3] border-b border-[#c2c8d2] py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="animate-fade-up flex items-center gap-2.5">
+              <span className="w-6 h-[2px] bg-[#e0a82e] inline-block shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3a404a]">
+                RESERVATIONS &amp; WAITLIST
+              </span>
+            </div>
+            <h1 className="animate-fade-up font-serif text-3xl font-semibold text-[#23272e]">
+              My Reservations &amp; Waitlist.
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Track explainable review status, waitlist rankings, check-in access QR, and full audit timelines.
+            <p className="animate-fade-up text-xs sm:text-sm text-[#3a404a]">
+              Track review status, FIFO waitlist placement, QR check-in access, and audit timelines.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => router.push('/')}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+            className="btn-press px-4 py-2.5 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto"
           >
-            + Browse More Equipment
+            <span>Browse Equipment</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#e0a82e]" />
           </button>
         </div>
+      </header>
 
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 mt-6 pb-2 scrollbar-none">
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#cfd5df] scrollbar-none">
           {[
             { id: 'upcoming', label: 'Upcoming / Pending', count: userBookings.filter((b) => ['pending', 'approved'].includes(b.status)).length },
             { id: 'waitlisted', label: 'Waitlist', count: userBookings.filter((b) => b.status === 'waitlisted').length },
             { id: 'active', label: 'Active Sessions', count: userBookings.filter((b) => ['checked_in', 'overdue'].includes(b.status)).length },
             { id: 'past', label: 'Completed', count: userBookings.filter((b) => ['returned', 'rejected'].includes(b.status)).length },
             { id: 'cancelled', label: 'Cancelled', count: userBookings.filter((b) => b.status === 'cancelled').length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                activeTab === tab.id
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === tab.id ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                {tab.count}
-              </span>
-            </button>
-          ))}
+          ].map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`px-3.5 py-2.5 text-xs whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
+                  isActive
+                    ? 'border-[#e0a82e] font-semibold text-[#23272e]'
+                    : 'border-transparent font-medium text-[#4b5360] hover:text-[#23272e]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] bg-white border border-[#cfd5df] text-[#23272e]">
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Bookings List */}
         <div className="mt-6 space-y-4">
           {filteredBookings.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-400">
-              No reservations found in the &ldquo;{activeTab}&rdquo; view.
+            <div className="bg-white rounded-[3px] border border-[#cfd5df] p-10 text-center">
+              <p className="text-sm text-[#3a404a]">
+                No reservations found in the &ldquo;{activeTab}&rdquo; view.
+              </p>
+              <button
+                type="button"
+                onClick={() => router.push('/')}
+                className="btn-press mt-4 px-4 py-2 bg-[#23272e] text-white rounded-[3px] text-xs font-semibold"
+              >
+                Explore Equipment
+              </button>
             </div>
           ) : (
-            filteredBookings.map((bk) => {
+            filteredBookings.map((bk, idx) => {
               const res = resources.find((r) => r.id === bk.resource_id);
 
               return (
                 <div
                   key={bk.id}
-                  className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-slate-300 transition"
+                  style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}
+                  className="editorial-card animate-fade-up p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                 >
-                  {/* Left Column: Details */}
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       {getStatusBadge(bk.status)}
-                      <span className="text-[11px] font-mono text-slate-400">ID: {bk.id}</span>
+                      <span className="text-[11px] font-mono text-[#4b5360]">ID: {bk.id}</span>
                       {bk.status === 'waitlisted' && (
-                        <span className="bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                          Position #1 on Waitlist
+                        <span className="bg-[#fef7e6] text-[#7c5608] border border-[#e0a82e] text-[10px] font-semibold px-2 py-0.5 rounded-[3px]">
+                          FIFO Waitlist
                         </span>
                       )}
                     </div>
 
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="font-serif text-xl font-semibold text-[#23272e]">
                       {res?.name || bk.resource_id}
                     </h2>
-                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                      <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      </svg>
+                    <p className="text-xs text-[#4b5360] flex items-center gap-1.5 mt-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#525a66] shrink-0" strokeWidth={1.75} />
                       {res?.location || 'Campus Lab'}
                     </p>
 
-                    {/* Window & Purpose */}
-                    <div className="mt-3 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                    <div className="mt-3 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3 text-[#3a404a] bg-[#f8f9fa] p-3.5 rounded-[3px] border border-[#e2e5ea]">
                       <div>
-                        <span className="text-slate-400 block font-semibold text-[10px] uppercase">
+                        <span className="text-[#4b5360] block font-semibold text-[10px] uppercase tracking-wider">
                           Reserved Slot
                         </span>
-                        <span className="font-bold text-slate-800">
+                        <span className="font-semibold text-[#23272e]">
                           {new Date(bk.start_time).toLocaleDateString([], {
                             weekday: 'short',
                             month: 'short',
@@ -197,30 +217,24 @@ export default function MyBookingsPage() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block font-semibold text-[10px] uppercase">
+                        <span className="text-[#4b5360] block font-semibold text-[10px] uppercase tracking-wider">
                           Purpose ({bk.purpose_type.replace('_', ' ')})
                         </span>
-                        <span className="text-slate-800 italic truncate block">
+                        <span className="text-[#23272e] italic truncate block">
                           &ldquo;{bk.purpose}&rdquo;
                         </span>
                       </div>
                     </div>
 
-                    {/* Explainable Decision Note */}
-                    <div className="mt-3 text-xs bg-indigo-50/70 p-3 rounded-2xl border border-indigo-100/80">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-indigo-950 mb-1">
-                        <span>Explainable Engine Reason ({bk.explanation_code}):</span>
-                        {bk.priority_score > 0 && (
-                          <span className="text-indigo-700 font-black">
-                            Score: {bk.priority_score} pts
-                          </span>
-                        )}
+                    <div className="mt-3 text-xs bg-[#f8f9fa] p-3 rounded-[3px] border border-[#e2e5ea] border-l-2 border-l-[#e0a82e]">
+                      <div className="text-[11px] font-semibold text-[#23272e] mb-0.5">
+                        Status Reason ({bk.explanation_code})
                       </div>
-                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                      <p className="text-[11px] text-[#3a404a] leading-relaxed">
                         {bk.message}
                       </p>
                       {bk.decision_reason && (
-                        <p className="text-[11px] text-emerald-800 font-semibold mt-1">
+                        <p className="text-[11px] text-[#15803d] font-semibold mt-1">
                           Owner Note: &ldquo;{bk.decision_reason}&rdquo;
                         </p>
                       )}
@@ -228,40 +242,40 @@ export default function MyBookingsPage() {
                   </div>
 
                   {/* Right Column: Actions */}
-                  <div className="flex flex-col sm:flex-row lg:flex-col gap-2 items-stretch min-w-[200px]">
-                    {/* Approved Action -> Check-in */}
+                  <div className="flex flex-col sm:flex-row lg:flex-col gap-2 items-stretch min-w-[210px]">
                     {bk.status === 'approved' && (
                       <button
+                        type="button"
                         onClick={() => router.push('/checkin')}
-                        className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm text-center"
+                        className="btn-press py-2.5 px-4 bg-[#15803d] hover:bg-[#166534] text-white rounded-[3px] text-xs font-semibold text-center"
                       >
-                        Start Check-in Scan →
+                        Start QR Check-in →
                       </button>
                     )}
 
-                    {/* Checked In -> Return flow */}
-                    {bk.status === 'checked_in' && (
+                    {(bk.status === 'checked_in' || bk.status === 'overdue') && (
                       <button
-                        onClick={() => router.push('/checkin')}
-                        className="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm text-center"
+                        type="button"
+                        onClick={() => router.push('/return')}
+                        className="btn-press py-2.5 px-4 bg-[#23272e] hover:bg-[#171a1f] text-white rounded-[3px] text-xs font-semibold text-center"
                       >
-                        Return Equipment Inspection →
+                        Return Inspection →
                       </button>
                     )}
 
-                    {/* View Booking Timeline */}
                     <button
+                      type="button"
                       onClick={() => router.push(`/bookings/${bk.id}`)}
-                      className="py-2 px-4 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition text-center"
+                      className="btn-press py-2 px-4 bg-white hover:bg-[#f8f9fa] text-[#23272e] border border-[#c5cbd5] rounded-[3px] text-xs font-semibold text-center"
                     >
-                      Audit Trail & Timeline
+                      Audit Trail &amp; Timeline
                     </button>
 
-                    {/* Cancel Action */}
                     {['pending', 'approved', 'waitlisted'].includes(bk.status) && (
                       <button
+                        type="button"
                         onClick={() => setCancelModalId(bk.id)}
-                        className="py-2 px-4 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold transition text-center"
+                        className="btn-press py-2 px-4 text-[#991b1b] hover:bg-[#fef2f2] border border-[#fecaca] rounded-[3px] text-xs font-semibold text-center"
                       >
                         {bk.status === 'waitlisted' ? 'Leave Waitlist' : 'Cancel Booking'}
                       </button>
@@ -275,25 +289,25 @@ export default function MyBookingsPage() {
 
         {/* Cancellation Confirmation Modal */}
         {cancelModalId && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
-              <h3 className="text-base font-bold text-slate-900">
-                Confirm Cancellation
+          <div className="fixed inset-0 bg-[#23272e]/60 flex items-center justify-center p-4 z-50">
+            <div className="animate-fade-up bg-white border border-[#c5cbd5] border-t-4 border-t-[#e0a82e] rounded-[3px] p-6 max-w-md w-full shadow-xl space-y-4 text-xs">
+              <h3 className="font-serif text-lg font-semibold text-[#23272e]">
+                Confirm Cancellation.
               </h3>
-              <p className="text-slate-600 leading-relaxed">
-                Cancelling frees the time slot and immediately promotes the next applicant on the fair-allocation waitlist.
+              <p className="text-[#3a404a] leading-relaxed">
+                Cancelling frees the time slot and immediately promotes the next applicant on the FIFO waitlist.
               </p>
               <div>
-                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[#3a404a] uppercase tracking-[0.08em] mb-1">
                   Reason for Cancellation
                 </label>
                 <textarea
                   rows={2}
                   required
-                  placeholder="e.g. Schedule conflict with midterm exam..."
+                  placeholder="e.g. Schedule conflict with lab session..."
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-[#f8f9fa] border border-[#c5cbd5] rounded-[3px] p-2.5 text-[#23272e]"
                 />
               </div>
 
@@ -301,17 +315,17 @@ export default function MyBookingsPage() {
                 <button
                   type="button"
                   onClick={() => setCancelModalId(null)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50"
+                  className="btn-press px-4 py-2 border border-[#c5cbd5] rounded-[3px] text-[#23272e] font-semibold hover:bg-[#f8f9fa]"
                 >
-                  Keep Reservation
+                  Keep Booking
                 </button>
                 <button
                   type="button"
                   disabled={isCancelling}
                   onClick={handleConfirmCancel}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition"
+                  className="btn-press px-4 py-2 bg-[#991b1b] hover:bg-[#7f1d1d] text-white rounded-[3px] font-semibold"
                 >
-                  {isCancelling ? 'Releasing Slot...' : 'Confirm Release Slot'}
+                  {isCancelling ? 'Cancelling...' : 'Confirm Cancel'}
                 </button>
               </div>
             </div>
