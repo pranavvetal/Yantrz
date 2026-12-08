@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Automated Overdue Detection & Delays
+// Yantrz — Automated Overdue Detection & Delays
 // ============================================================
 
 import { getDB, updateBooking, addNotification, appendAuditLog } from './db';

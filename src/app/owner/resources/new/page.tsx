@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Owner Equipment Listing Form
+// Yantrz — Owner Equipment Listing Form
 // ============================================================
 
 "use client";
@@ -28,6 +28,7 @@ export default function NewResourcePage() {
   const [operatingEnd, setOperatingEnd] = useState('20:00');
   const [requiredBadgeId, setRequiredBadgeId] = useState<string>('');
   const [requiresSupervisor, setRequiresSupervisor] = useState(false);
+  const [supervisorPin, setSupervisorPin] = useState('4829');
   const [minTrustTier, setMinTrustTier] = useState<TrustTier>(1);
   const [rules, setRules] = useState(
     '1. Eye protection and laboratory PPE mandatory at all times.\n2. Never cut vinyl, PVC, or unknown synthetic plastics.\n3. Stay within arms reach of machine during operation.\n4. Clean work bed and vacuum debris upon session end.'
@@ -96,6 +97,7 @@ export default function NewResourcePage() {
         operating_hours: { start: operatingStart, end: operatingEnd },
         required_badge_id: requiredBadgeId || null,
         requires_supervisor: requiresSupervisor,
+        supervisor_pin: requiresSupervisor ? (supervisorPin.trim() || '4829') : undefined,
         min_trust_tier: minTrustTier,
         rules,
         status: 'available',
@@ -372,6 +374,24 @@ export default function NewResourcePage() {
               />
               <span>Requires On-Site Lab Supervisor PIN for Check-in</span>
             </label>
+
+            {requiresSupervisor && (
+              <div className="max-w-xs">
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Supervisor Unlock PIN (4–6 digits)
+                </label>
+                <input
+                  type="text"
+                  minLength={4}
+                  maxLength={6}
+                  required
+                  value={supervisorPin}
+                  onChange={(e) => setSupervisorPin(e.target.value.replace(/\D/g, ''))}
+                  placeholder="e.g. 4829"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">

@@ -1,10 +1,10 @@
 // ============================================================
-// Yantaz — QR Check-in & Baseline Condition Inspection
+// Yantrz — QR Check-in & Baseline Condition Inspection
 // ============================================================
 
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
@@ -17,6 +17,7 @@ export default function CheckInPage() {
     currentUser,
     bookings,
     resources,
+    users,
     checkIn,
     isMounted,
   } = useAppContext();
@@ -24,11 +25,14 @@ export default function CheckInPage() {
   // Multi-step flow: 1. scan -> 2. condition_report -> 3. supervisor_pin -> 4. activated
   const [step, setStep] = useState<'scan' | 'checklist' | 'supervisor' | 'success'>('scan');
 
-  // Input code / Scanned result
+  // Input code / Scanned result & Camera Scanner
   const [manualCode, setManualCode] = useState('');
   const [scannedResourceId, setScannedResourceId] = useState<string | null>(null);
   const [matchedBooking, setMatchedBooking] = useState<Booking | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const qrScannerRef = useRef<any>(null);
 
   // Condition report state
   const [checklistState, setChecklistState] = useState<{ label: string; ok: boolean }[]>([]);
@@ -36,6 +40,7 @@ export default function CheckInPage() {
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState('');
   const [supervisorPin, setSupervisorPin] = useState('');
+  const [supervisorError, setSupervisorError] = useState<string | null>(null);
   const [isActivating, setIsActivating] = useState(false);
 
   // Eligible bookings for the current user (approved or active)
@@ -49,11 +54,42 @@ export default function CheckInPage() {
     return resources.find((r) => r.id === (scannedResourceId || matchedBooking?.resource_id));
   }, [resources, scannedResourceId, matchedBooking]);
 
+  const assignedSupervisor = useMemo(() => {
+    if (!matchedResource) return null;
+    return (
+      users.find((u) => u.id === matchedResource.manager_id) ||
+      users.find((u) => u.id === matchedResource.owner_id) ||
+      null
+    );
+  }, [users, matchedResource]);
+
+  const stopCameraScanner = async () => {
+    const scanner = qrScannerRef.current;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
+        }
+        scanner.clear();
+      } catch {
+        // Ignore cleanup errors when camera is already stopped
+      }
+      qrScannerRef.current = null;
+    }
+    setIsCameraActive(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCameraScanner();
+    };
+  }, []);
+
   const handleProcessCode = (code: string) => {
     setScanError(null);
     const result = verifyResourceToken(code);
     if (!result.valid || !result.resourceId) {
-      setScanError('Unrecognized QR token format. Enter resource ID (e.g. res-laser) or scan valid placard.');
+      setScanError('Unrecognized QR token format. Scan a valid equipment placard or enter resource ID.');
       return;
     }
 
@@ -64,13 +100,17 @@ export default function CheckInPage() {
     const booking = myApprovedBookings.find((b) => b.resource_id === resId);
 
     if (!booking) {
+      const targetRes = resources.find((r) => r.id === resId);
+      const ownerName = users.find((u) => u.id === targetRes?.owner_id)?.full_name || 'the equipment owner';
       setScanError(
-        `No approved reservation found for resource "${resId}" under your account. Ensure your request has been confirmed by Dr. Ananya Iyer.`
+        `No approved reservation found for "${targetRes?.name || resId}" under your account. Ensure your request has been approved by ${ownerName}.`
       );
       return;
     }
 
     setMatchedBooking(booking);
+    setSupervisorPin('');
+    setSupervisorError(null);
 
     // Initialize checklist items from resource
     const res = resources.find((r) => r.id === resId);
@@ -83,6 +123,68 @@ export default function CheckInPage() {
 
     setChecklistState(initialChecklist);
     setStep('checklist');
+  };
+
+  const startCameraScanner = async () => {
+    setCameraError(null);
+    setScanError(null);
+    await stopCameraScanner();
+
+    try {
+      const { Html5Qrcode } = await import('html5-qrcode');
+      const scanner = new Html5Qrcode('qr-reader');
+      qrScannerRef.current = scanner;
+      setIsCameraActive(true);
+
+      const onDecoded = async (decodedText: string) => {
+        await stopCameraScanner();
+        handleProcessCode(decodedText);
+      };
+
+      try {
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          onDecoded,
+          () => {}
+        );
+      } catch {
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) {
+          throw new Error('No camera device found on this system.');
+        }
+        await scanner.start(
+          cameras[0].id,
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          onDecoded,
+          () => {}
+        );
+      }
+    } catch (err: any) {
+      await stopCameraScanner();
+      setCameraError(
+        err?.message || 'Unable to access camera. Allow camera permission or upload a QR image below.'
+      );
+    }
+  };
+
+  const handleScanQrImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCameraError(null);
+    setScanError(null);
+
+    try {
+      const { Html5Qrcode } = await import('html5-qrcode');
+      const fileScanner = new Html5Qrcode('qr-file-reader');
+      const decodedText = await fileScanner.scanFile(file, false);
+      fileScanner.clear();
+      handleProcessCode(decodedText);
+    } catch {
+      setCameraError('Could not decode a valid QR code from that image file.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,10 +225,20 @@ export default function CheckInPage() {
 
   const handleCompleteActivation = async () => {
     if (!matchedBooking) return;
+    setSupervisorError(null);
 
-    if (matchedResource?.requires_supervisor && supervisorPin !== '1234') {
-      alert('Invalid Supervisor PIN. Facility supervisor Vikram Malhotra must provide sign-off PIN (Demo PIN: 1234).');
-      return;
+    if (matchedResource?.requires_supervisor) {
+      const expectedPin = matchedResource.supervisor_pin?.trim();
+      if (!supervisorPin.trim()) {
+        setSupervisorError('Supervisor PIN is required.');
+        return;
+      }
+      if (expectedPin && supervisorPin.trim() !== expectedPin) {
+        setSupervisorError(
+          `Invalid Supervisor PIN. Please have ${assignedSupervisor?.full_name || 'the lab supervisor'} enter the resource PIN.`
+        );
+        return;
+      }
     }
 
     setIsActivating(true);
@@ -136,11 +248,11 @@ export default function CheckInPage() {
         checklistState,
         notes || 'Check-in baseline verified clean and operational.',
         photoDataUrl || undefined,
-        supervisorPin || undefined
+        supervisorPin.trim() || undefined
       );
       setStep('success');
     } catch (err: any) {
-      alert(`Activation error: ${err.message}`);
+      setSupervisorError(err.message || 'Activation error');
     } finally {
       setIsActivating(false);
     }
@@ -203,11 +315,56 @@ export default function CheckInPage() {
               </div>
             )}
 
-            {/* Quick One-Click Approved Reservations */}
+            {cameraError && (
+              <div className="p-4 bg-amber-50 border border-amber-300 rounded-2xl text-amber-900 text-xs font-semibold text-left">
+                📷 {cameraError}
+              </div>
+            )}
+
+            {/* Live Camera QR Scanner */}
+            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+              <div
+                id="qr-reader"
+                className={isCameraActive ? 'w-full max-w-sm mx-auto rounded-2xl overflow-hidden border border-indigo-200 bg-black' : 'hidden'}
+              />
+              <div id="qr-file-reader" className="hidden" />
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {!isCameraActive ? (
+                  <button
+                    type="button"
+                    onClick={startCameraScanner}
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                  >
+                    📷 Start Camera QR Scanner
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={stopCameraScanner}
+                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                  >
+                    ✕ Stop Camera
+                  </button>
+                )}
+
+                <label className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold cursor-pointer transition">
+                  Upload QR Image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleScanQrImage}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Approved Reservations Ready for Check-in */}
             {myApprovedBookings.length > 0 && (
               <div className="text-left bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Your Confirmed Bookings Ready to Scan:
+                  Your Confirmed Bookings Ready for QR Check-in:
                 </span>
                 <div className="space-y-2">
                   {myApprovedBookings.map((b) => {
@@ -215,7 +372,7 @@ export default function CheckInPage() {
                     return (
                       <div
                         key={b.id}
-                        className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs"
+                        className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs gap-3"
                       >
                         <div>
                           <span className="font-bold text-slate-900 block">{r?.name}</span>
@@ -224,12 +381,9 @@ export default function CheckInPage() {
                             {new Date(b.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <button
-                          onClick={() => handleProcessCode(b.resource_id)}
-                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition shadow-sm"
-                        >
-                          Simulate Scan Event →
-                        </button>
+                        <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                          ID: {b.resource_id}
+                        </span>
                       </div>
                     );
                   })}
@@ -408,22 +562,28 @@ export default function CheckInPage() {
                 Staff Supervision Required
               </h1>
               <p className="text-xs text-slate-500 mt-1">
-                This high-containment asset requires on-site supervisor endorsement before firing. Vikram Malhotra must enter safety PIN.
+                This high-containment asset requires on-site supervisor endorsement before activation.{' '}
+                <strong>{assignedSupervisor?.full_name || 'Your lab supervisor'}</strong> must enter the resource PIN.
               </p>
             </div>
 
-            <div className="bg-amber-50 p-3 rounded-2xl border border-amber-200 text-[11px] text-amber-900 font-medium">
-              Demo Sandbox Hint: Use PIN <strong>1234</strong>
-            </div>
+            {supervisorError && (
+              <div className="p-3 bg-rose-50 border border-rose-300 rounded-2xl text-rose-900 text-xs font-semibold">
+                ⚠ {supervisorError}
+              </div>
+            )}
 
             <div>
               <input
                 type="password"
-                maxLength={4}
+                maxLength={6}
                 placeholder="••••"
                 value={supervisorPin}
-                onChange={(e) => setSupervisorPin(e.target.value)}
-                className="w-36 text-center text-2xl tracking-widest font-black bg-slate-50 border border-slate-200 rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onChange={(e) => {
+                  setSupervisorPin(e.target.value);
+                  setSupervisorError(null);
+                }}
+                className="w-40 text-center text-2xl tracking-widest font-black bg-slate-50 border border-slate-200 rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 

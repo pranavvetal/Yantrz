@@ -1,5 +1,5 @@
 -- ============================================================
--- Yantaz — Canonical Database Schema (PostgreSQL)
+-- Yantrz — Canonical Database Schema (PostgreSQL)
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -35,7 +35,6 @@ CREATE TABLE users (
     avatar_url TEXT,
     trust_tier INT NOT NULL DEFAULT 0 CHECK (trust_tier BETWEEN 0 AND 3),
     fair_share_score INT NOT NULL DEFAULT 100,
-    credits INT NOT NULL DEFAULT 50,
     no_show_count INT NOT NULL DEFAULT 0,
     weekly_booked_hours NUMERIC(5,2) NOT NULL DEFAULT 0.0,
     on_time_returns INT NOT NULL DEFAULT 0,
@@ -117,7 +116,6 @@ CREATE TABLE bookings (
     returned_at TIMESTAMPTZ,
     extension_requested BOOLEAN DEFAULT FALSE,
     extension_until TIMESTAMPTZ,
-    credit_hold NUMERIC(6,2) DEFAULT 0.00,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT valid_booking_interval CHECK (end_time > start_time)

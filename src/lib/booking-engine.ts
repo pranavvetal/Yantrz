@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Explainable Fair-Allocation Booking Engine
+// Yantrz — Explainable Fair-Allocation Booking Engine
 // ============================================================
 
 import type { User, Resource, Booking, PurposeType } from './types';
@@ -36,7 +36,6 @@ export interface BookingEvaluationResult {
   message: string;
   position?: number;
   suggested_slots?: SuggestedSlot[];
-  credit_hold?: number;
 }
 
 /** Check if two time intervals overlap */
@@ -376,6 +375,5 @@ export function evaluateBookingRequest(
     score_breakdown,
     explanation_code: 'PENDING_HUMAN_REVIEW',
     message: `Request routed for owner verification. Explainable priority score: ${priority_score}. Human review required.`,
-    credit_hold: resource.hourly_rate * durationHours,
   };
 }

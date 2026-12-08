@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Owner & Manager Operational Dashboard
+// Yantrz — Owner & Manager Operational Dashboard
 // ============================================================
 
 "use client";
@@ -24,12 +24,13 @@ export default function OwnerDashboard() {
     rejectBooking,
     waitlistBooking,
     updateResourceStatus,
+    updateResource,
     deleteResource,
     logAudit,
     isMounted,
   } = useAppContext();
 
-  const [activeTab, setActiveTab] = useState<'pending' | 'sessions' | 'fleet' | 'delegation'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'sessions' | 'fleet'>('pending');
 
   // Decision Modal State
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -228,7 +229,6 @@ export default function OwnerDashboard() {
             { id: 'pending', label: 'Review Queue', count: pendingRequests.length },
             { id: 'sessions', label: "Active Sessions & Overdue", count: activeSessions.length },
             { id: 'fleet', label: 'Fleet Control & Status', count: myResources.length },
-            { id: 'delegation', label: 'Manager Delegation', count: myResources.filter((r) => r.manager_id).length },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -491,6 +491,24 @@ export default function OwnerDashboard() {
                     </span>
                   </div>
                   <p className="text-slate-500 mt-0.5">{res.location} • ₹{res.hourly_rate}/hr</p>
+                  {res.requires_supervisor && (
+                    <div className="mt-2 inline-flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-[11px] text-amber-900">
+                      <span>Supervisor Check-in PIN:</span>
+                      <span className="font-mono font-black tracking-widest">{res.supervisor_pin || 'Not Set'}</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const newPin = String(Math.floor(1000 + Math.random() * 9000));
+                          await updateResource(res.id, { supervisor_pin: newPin });
+                          setActionNotice(`Updated Supervisor PIN for ${res.name} to ${newPin}.`);
+                          setTimeout(() => setActionNotice(null), 4000);
+                        }}
+                        className="text-indigo-700 font-bold hover:underline ml-1"
+                      >
+                        Rotate PIN
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -525,31 +543,6 @@ export default function OwnerDashboard() {
                     Delete
                   </button>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* TAB 4: Manager Delegation */}
-        {activeTab === 'delegation' && (
-          <div className="mt-6 space-y-4">
-            <div className="p-4 bg-purple-50 border border-purple-200 rounded-2xl text-xs text-purple-900 leading-relaxed mb-4">
-              <strong>Delegation Policy:</strong> Equipment directors can assign a dedicated Facility Manager (e.g. Vikram Malhotra) to handle day-to-day check-in inspections, condition reports, and booking confirmations on specific machines.
-            </div>
-
-            {myResources.map((res) => (
-              <div
-                key={res.id}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-              >
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">{res.name}</h3>
-                  <p className="text-slate-500 mt-0.5">Assigned Manager: Vikram Malhotra (Facility Supervisor)</p>
-                </div>
-
-                <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full font-bold text-[10px] uppercase">
-                  Active Delegation ✓
-                </span>
               </div>
             ))}
           </div>

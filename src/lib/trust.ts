@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Trust Tier Computation & Level-Up Actions
+// Yantrz — Trust Tier Computation & Level-Up Actions
 // ============================================================
 
 import { User, TrustTier } from './types';
@@ -88,6 +88,21 @@ export function computeTrustTier(user: User, verifiedBadgesCount: number): Trust
   }
 
   return 0;
+}
+
+/**
+ * Evaluate a user's updated Trust Tier after badge or session changes.
+ * Sanctions cap the tier at 0; clean activity only advances (never regresses) tier.
+ */
+export function evaluateUserTrustTier(user: User, verifiedBadgesCount: number): TrustTier {
+  if (['owner', 'manager', 'admin'].includes(user.role)) {
+    return 3;
+  }
+  if (!user.good_standing || user.open_incidents > 0 || user.no_show_count >= 2) {
+    return 0;
+  }
+  const earned = computeTrustTier(user, verifiedBadgesCount);
+  return Math.max(user.trust_tier, earned) as TrustTier;
 }
 
 /**

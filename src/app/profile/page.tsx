@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — User Profile & Certificate Verification
+// Yantrz — User Profile & Certificate Verification
 // ============================================================
 
 "use client";
@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { createCertificate } from '@/lib/db';
+import { postDB } from '@/lib/db';
 import { Certificate } from '@/lib/types';
 
 export default function ProfilePage() {
@@ -22,7 +23,6 @@ export default function ProfilePage() {
   } = useAppContext();
 
   const [certName, setCertName] = useState('');
-  const [selectedBadgeId, setSelectedBadgeId] = useState('');
   const [fileBase64, setFileBase64] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -71,6 +71,7 @@ export default function ProfilePage() {
       };
 
       createCertificate(newCert);
+      await postDB({ certificates: [newCert, ...certificates] });
 
       await logAudit(
         'CERTIFICATE_SUBMITTED',
@@ -148,14 +149,6 @@ export default function ProfilePage() {
                 </span>
                 <span className="text-lg font-black text-indigo-700">
                   {currentUser.fair_share_score} pts
-                </span>
-              </div>
-              <div className="bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200 text-center">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Credits Balance
-                </span>
-                <span className="text-lg font-black text-amber-600">
-                  {currentUser.credits}
                 </span>
               </div>
             </div>
@@ -286,11 +279,8 @@ export default function ProfilePage() {
               Upload Safety Certification or Prerequisite Badge Proof
             </h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Upload PDF certificates or completion receipts (e.g. Laser Safety L2, Biosafety L1, Makerspace General). Documents will route to Lab Manager Vikram Malhotra for institutional endorsement.
+              Upload PDF certificates or completion receipts (e.g. Laser Safety L2, Biosafety L1, Makerspace General). Documents route to your Lab Manager for human verification.
             </p>
-            <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full font-semibold">
-              <span>ℹ</span> AI OCR assists with pre-filling metadata; final approval is always confirmed by a human manager.
-            </div>
 
             {uploadSuccess && (
               <div className="mt-4 p-3.5 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-900 text-xs font-semibold flex items-center gap-2">

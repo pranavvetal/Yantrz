@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — My Bookings & Waitlist Management
+// Yantrz — My Bookings & Waitlist Management
 // ============================================================
 
 "use client";
@@ -281,7 +281,7 @@ export default function MyBookingsPage() {
                 Confirm Cancellation
               </h3>
               <p className="text-slate-600 leading-relaxed">
-                Cancelling releases any held credit and immediately promotes the next student on the fair-allocation waitlist.
+                Cancelling frees the time slot and immediately promotes the next applicant on the fair-allocation waitlist.
               </p>
               <div>
                 <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">

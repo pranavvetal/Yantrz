@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Cryptographic SHA-256 Hash Chained Audit Ledger
+// Yantrz — Cryptographic SHA-256 Hash Chained Audit Ledger
 // ============================================================
 
 import { AuditLog } from './types';

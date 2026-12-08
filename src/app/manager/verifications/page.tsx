@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Manager Badge & Certificate Verifications
+// Yantrz — Manager Badge & Certificate Verifications
 // ============================================================
 
 "use client";
@@ -7,7 +7,8 @@
 import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
-import { updateCertificate, addUserBadge, updateUser, addNotification } from '@/lib/db';
+import { updateCertificate, addUserBadge, updateUser, addNotification, postDB, getDB } from '@/lib/db';
+import { evaluateUserTrustTier } from '@/lib/trust';
 import { UserBadge, TrustTier } from '@/lib/types';
 
 export default function VerificationsPage() {
@@ -58,12 +59,18 @@ export default function VerificationsPage() {
       };
       addUserBadge(newUserBadge);
 
-      // 3. Increment User trust tier if tier 0 -> tier 1
+      // 3. Recompute User trust tier from verified badges & clean session track record
       const student = users.find((u) => u.id === cert.user_id);
-      if (student && student.trust_tier === 0) {
-        updateUser(student.id, {
-          trust_tier: 1 as TrustTier,
-        });
+      if (student) {
+        const verifiedCount = getDB().user_badges.filter(
+          (ub) => ub.user_id === student.id && ub.verified
+        ).length;
+        const nextTier = evaluateUserTrustTier(student, verifiedCount);
+        if (nextTier !== student.trust_tier) {
+          updateUser(student.id, {
+            trust_tier: nextTier as TrustTier,
+          });
+        }
       }
 
       // 4. Log Audit Event
@@ -82,6 +89,14 @@ export default function VerificationsPage() {
         `Your certificate "${cert.name}" was approved by ${currentUser?.full_name}. You now hold the verified badge "${badgeInfo?.name}".`,
         '/profile'
       );
+
+      const latestDb = getDB();
+      await postDB({
+        certificates: latestDb.certificates,
+        user_badges: latestDb.user_badges,
+        users: latestDb.users,
+        notifications: latestDb.notifications,
+      });
 
       refreshDB();
       setActionNotice(`Approved "${cert.name}" and granted badge "${badgeInfo?.name}".`);
@@ -118,6 +133,12 @@ export default function VerificationsPage() {
         `Your certificate "${cert.name}" could not be verified: ${reason}`,
         '/profile'
       );
+
+      const latestDb = getDB();
+      await postDB({
+        certificates: latestDb.certificates,
+        notifications: latestDb.notifications,
+      });
 
       refreshDB();
       setActionNotice(`Rejected "${cert.name}". User notified.`);

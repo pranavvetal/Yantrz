@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Server-Side Persistent Store
+// Yantrz — Server-Side Persistent Store
 // ============================================================
 // A zero-dependency, file-backed JSON store that gives every browser
 // instance of the app a single shared source of truth.
@@ -10,7 +10,7 @@
 // produce a torn write.
 //
 // Hybrid Persistence:
-// If DATABASE_URL is configured in environment variables, Yantaz
+// If DATABASE_URL is configured in environment variables, Yantrz
 // transparently syncs to PostgreSQL for production durability while
 // maintaining the JSON fallback for local offline development.
 // ============================================================

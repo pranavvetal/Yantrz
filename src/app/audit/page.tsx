@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Cryptographic SHA-256 Audit Trail Explorer
+// Yantrz — Cryptographic SHA-256 Audit Trail Explorer
 // ============================================================
 
 "use client";

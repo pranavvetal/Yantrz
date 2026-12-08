@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — QR Token Generation & Verification
+// Yantrz — QR Token Generation & Verification
 // ============================================================
 
 import QRCode from 'qrcode';

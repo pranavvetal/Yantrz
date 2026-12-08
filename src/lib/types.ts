@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Canonical Unified Domain Models
+// Yantrz — Canonical Unified Domain Models
 // ============================================================
 
 export type UserRole = 'student' | 'faculty' | 'researcher' | 'owner' | 'manager' | 'admin';
@@ -57,7 +57,6 @@ export interface User {
   hasSafetyTraining?: boolean; // alias
   trust_tier: TrustTier;
   fair_share_score: number;
-  credits: number;
   no_show_count: number;
   weekly_booked_hours: number;
   on_time_returns: number;
@@ -89,6 +88,7 @@ export interface Resource {
   operating_hours?: { start: string; end: string };
   required_badge_id?: string | null;
   requires_supervisor: boolean;
+  supervisor_pin?: string;
   min_trust_tier: TrustTier;
   rules: string;
   usage_checklist?: string[];
@@ -121,7 +121,6 @@ export interface Booking {
   returned_at?: string;
   extension_requested?: boolean;
   extension_until?: string;
-  credit_hold?: number;
   created_at: string;
   updated_at: string;
   resource?: Resource;

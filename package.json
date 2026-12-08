@@ -1,7 +1,7 @@
 {
   "name": "labloop",
   "version": "1.0.0",
-  "description": "Yantaz — campus lab & equipment sharing platform with explainable fair-share allocation, OCR eligibility, QR check-in/out, and immutable audit trail.",
+  "description": "Yantrz — campus lab & equipment sharing platform with explainable fair-share allocation, OCR eligibility, QR check-in/out, and immutable audit trail.",
   "private": true,
   "scripts": {
     "dev": "next dev",

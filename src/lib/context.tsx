@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — AppContext & Global State Provider
+// Yantrz — AppContext & Global State Provider
 // ============================================================
 
 "use client";
@@ -35,12 +35,14 @@ import {
   markNotificationRead as dbMarkNotificationRead,
   addConditionReport as dbAddConditionReport,
   verifyUserBadge as dbVerifyUserBadge,
+  updateUser as dbUpdateUser,
   recomputeWaitlistPositions,
   fetchDB,
   postDB,
   LabloopDB,
 } from './db';
 import { can } from './permissions';
+import { evaluateUserTrustTier } from './trust';
 
 interface AppContextProps {
   currentUser: User | null;
@@ -55,7 +57,7 @@ interface AppContextProps {
   badges: Badge[];
   userBadges: UserBadge[];
   isMounted: boolean;
-  login: (userId: string) => void;
+  login: (userId: string, fallbackUser?: User) => void;
   logout: () => void;
   resetData: () => void;
   refreshDB: () => void;
@@ -117,15 +119,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   // Reload state from DB
   const refreshDB = useCallback(() => {
+    const syncActiveUser = (latestDb: LabloopDB) => {
+      if (typeof window === 'undefined') return;
+      const activeId = localStorage.getItem(CURRENT_USER_KEY);
+      if (activeId) {
+        const refreshedUser = latestDb.users.find((u) => u.id === activeId);
+        if (refreshedUser) setCurrentUserState(refreshedUser);
+      }
+    };
+
     fetchDB()
       .then(({ db: server, source }) => {
         setDb({ ...server });
         setSyncSource(source);
+        syncActiveUser(server);
       })
       .catch(() => {
         const local = getDB();
         setDb({ ...local });
         setSyncSource('fallback');
+        syncActiveUser(local);
       });
   }, []);
 
@@ -158,8 +171,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     // Subscribe to cross-tab updates (same-browser tab sync)
     const unsubscribe = onDBChange((newDb) => {
       setDb({ ...newDb });
-      if (currentUser) {
-        const refreshedUser = newDb.users.find((u) => u.id === currentUser.id);
+      const activeId = localStorage.getItem(CURRENT_USER_KEY);
+      if (activeId) {
+        const refreshedUser = newDb.users.find((u) => u.id === activeId);
         if (refreshedUser) setCurrentUserState(refreshedUser);
       }
     });
@@ -167,8 +181,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
-  const login = (userId: string) => {
-    const user = db.users.find((u) => u.id === userId);
+  const login = (userId: string, fallbackUser?: User) => {
+    const user =
+      db.users.find((u) => u.id === userId) ||
+      getDB().users.find((u) => u.id === userId) ||
+      fallbackUser;
     if (user) {
       setCurrentUserState(user);
       localStorage.setItem(CURRENT_USER_KEY, user.id);
@@ -210,9 +227,60 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return entry;
   };
 
+  const applyUserProgressAndTier = async (
+    userId: string,
+    updates: Partial<User>,
+    overrideUserBadges?: UserBadge[]
+  ): Promise<User[]> => {
+    const latestUsers = getDB().users.length > 0 ? getDB().users : db.users;
+    const target = latestUsers.find((u) => u.id === userId);
+    if (!target) return latestUsers;
+
+    const badgesSource = overrideUserBadges || getDB().user_badges || db.user_badges;
+    const verifiedCount = badgesSource.filter(
+      (ub) => ub.user_id === userId && ub.verified
+    ).length;
+
+    const candidate: User = { ...target, ...updates };
+    const nextTier = evaluateUserTrustTier(candidate, verifiedCount);
+    const updatedUser = dbUpdateUser(userId, { ...updates, trust_tier: nextTier });
+
+    if (nextTier > target.trust_tier) {
+      dbAddNotification(
+        userId,
+        `Trust Tier Upgraded to Tier ${nextTier}!`,
+        `Your verified badges and clean session track record promoted you to Trust Tier ${nextTier}. Higher-tier lab equipment is now unlocked.`,
+        '/trust'
+      );
+      await logAudit(
+        'TRUST_TIER_UPGRADED',
+        'user',
+        userId,
+        `User ${target.full_name} promoted from Tier ${target.trust_tier} to Tier ${nextTier}.`,
+        { previous_tier: target.trust_tier, new_tier: nextTier }
+      );
+    }
+
+    return latestUsers.map((u) => (u.id === userId ? updatedUser : u));
+  };
+
   const requestBooking = async (booking: Booking): Promise<Booking> => {
-    // Sync the new booking to the shared server so it's visible across devices
-    const syncedDb = await postDB({ bookings: [booking, ...db.bookings] });
+    const durationHrs = Math.max(
+      0,
+      Math.round(((new Date(booking.end_time).getTime() - new Date(booking.start_time).getTime()) / 3600000) * 10) / 10
+    );
+    const applicant = db.users.find((u) => u.id === booking.user_id);
+    const updatedUsers = applicant
+      ? await applyUserProgressAndTier(applicant.id, {
+          weekly_booked_hours: Math.round(((applicant.weekly_booked_hours || 0) + durationHrs) * 10) / 10,
+        })
+      : db.users;
+
+    // Sync the new booking and updated weekly usage to the shared server so it's visible across devices
+    const syncedDb = await postDB({
+      bookings: [booking, ...db.bookings],
+      users: updatedUsers,
+    });
     setDb({ ...syncedDb });
 
     const created = dbCreateBooking(booking);
@@ -307,11 +375,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       decision_at: new Date().toISOString(),
     });
 
+    const durationHrs = Math.max(
+      0,
+      Math.round(((new Date(b.end_time).getTime() - new Date(b.start_time).getTime()) / 3600000) * 10) / 10
+    );
+    const applicant = db.users.find((u) => u.id === b.user_id);
+    const updatedUsers = applicant
+      ? await applyUserProgressAndTier(applicant.id, {
+          weekly_booked_hours: Math.max(
+            0,
+            Math.round(((applicant.weekly_booked_hours || 0) - durationHrs) * 10) / 10
+          ),
+        })
+      : db.users;
+
     // Sync rejection to shared server
     await postDB({
       bookings: db.bookings.map((bk) =>
         bk.id === bookingId ? updated : bk
       ),
+      users: updatedUsers,
     });
 
     await logAudit(
@@ -371,11 +454,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       decision_reason: reason,
     });
 
+    const durationHrs = Math.max(
+      0,
+      Math.round(((new Date(b.end_time).getTime() - new Date(b.start_time).getTime()) / 3600000) * 10) / 10
+    );
+    const applicant = db.users.find((u) => u.id === b.user_id);
+    const updatedUsers = applicant
+      ? await applyUserProgressAndTier(applicant.id, {
+          weekly_booked_hours: Math.max(
+            0,
+            Math.round(((applicant.weekly_booked_hours || 0) - durationHrs) * 10) / 10
+          ),
+        })
+      : db.users;
+
     // Sync cancellation to shared server
     await postDB({
       bookings: db.bookings.map((bk) =>
         bk.id === bookingId ? updated : bk
       ),
+      users: updatedUsers,
     });
 
     await logAudit(
@@ -432,8 +530,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (!b) throw new Error('Booking not found');
     const resource = db.resources.find((r) => r.id === b.resource_id);
 
-    if (resource?.requires_supervisor && !supervisorPin) {
-      throw new Error('Supervisor PIN verification required for this high-containment asset.');
+    if (resource?.requires_supervisor) {
+      const expectedPin = resource.supervisor_pin?.trim();
+      if (!supervisorPin || !supervisorPin.trim()) {
+        throw new Error('Supervisor PIN verification required for this high-containment asset.');
+      }
+      if (expectedPin && supervisorPin.trim() !== expectedPin) {
+        throw new Error('Invalid Supervisor PIN. Please verify with the assigned lab supervisor.');
+      }
     }
 
     const now = new Date().toISOString();
@@ -443,15 +547,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       due_at: b.end_time,
     });
 
-    // Sync check-in to shared server
-    await postDB({
-      bookings: db.bookings.map((bk) =>
-        bk.id === bookingId ? updated : bk
-      ),
-      condition_reports: db.condition_reports,
-    });
-
-    dbAddConditionReport({
+    const newReport = dbAddConditionReport({
       id: `cr-in-${Date.now()}`,
       booking_id: bookingId,
       type: 'check_in',
@@ -460,6 +556,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       photos: photoUrl ? [photoUrl] : [],
       submitted_by: currentUser?.id || 'unknown',
       recorded_at: now,
+    });
+
+    // Sync check-in and condition report to shared server
+    await postDB({
+      bookings: db.bookings.map((bk) =>
+        bk.id === bookingId ? updated : bk
+      ),
+      condition_reports: [newReport, ...db.condition_reports.filter((r) => r.id !== newReport.id)],
     });
 
     await logAudit(
@@ -489,12 +593,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       returned_at: now,
     });
 
-    await postDB({
-      bookings: db.bookings.map((bk) => (bk.id === bookingId ? updated : bk)),
-      condition_reports: db.condition_reports,
-    });
-
-    dbAddConditionReport({
+    const newReport = dbAddConditionReport({
       id: `cr-out-${Date.now()}`,
       booking_id: bookingId,
       type: 'return',
@@ -503,6 +602,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       photos: photoUrl ? [photoUrl] : [],
       submitted_by: currentUser?.id || 'unknown',
       recorded_at: now,
+    });
+
+    const isOnTime =
+      b.status !== 'overdue' && (!b.due_at || new Date(now) <= new Date(b.due_at));
+    const isCleanReport = checklist.every((item) => item.ok);
+    const bookingOwner = db.users.find((u) => u.id === b.user_id);
+
+    const updatedUsers = bookingOwner
+      ? await applyUserProgressAndTier(bookingOwner.id, {
+          on_time_returns: (bookingOwner.on_time_returns || 0) + (isOnTime ? 1 : 0),
+          clean_condition_reports:
+            (bookingOwner.clean_condition_reports || 0) + (isCleanReport ? 1 : 0),
+        })
+      : db.users;
+
+    await postDB({
+      bookings: db.bookings.map((bk) => (bk.id === bookingId ? updated : bk)),
+      condition_reports: [newReport, ...db.condition_reports.filter((r) => r.id !== newReport.id)],
+      users: updatedUsers,
+      notifications: getDB().notifications,
     });
 
     await logAudit(
@@ -547,9 +666,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       );
     });
 
+    const affectedBooking = db.bookings.find((bk) => bk.id === incident.booking_id);
+    const affectedUser = affectedBooking
+      ? db.users.find((u) => u.id === affectedBooking.user_id)
+      : undefined;
+    const updatedUsers = affectedUser
+      ? await applyUserProgressAndTier(affectedUser.id, {
+          open_incidents: (affectedUser.open_incidents || 0) + 1,
+        })
+      : db.users;
+
     await postDB({
       incidents: [created, ...db.incidents],
-      notifications: db.notifications,
+      notifications: getDB().notifications,
+      users: updatedUsers,
     });
 
     refreshDB();
@@ -566,7 +696,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       resolution,
       penalty_confirmed: penaltyConfirmed,
     });
-    await postDB({ incidents: db.incidents });
+
+    const affectedBooking = db.bookings.find((bk) => bk.id === updated.booking_id);
+    const affectedUser = affectedBooking
+      ? db.users.find((u) => u.id === affectedBooking.user_id)
+      : undefined;
+    const updatedUsers = affectedUser
+      ? await applyUserProgressAndTier(affectedUser.id, {
+          open_incidents: Math.max(0, (affectedUser.open_incidents || 0) - 1),
+        })
+      : db.users;
+
+    await postDB({
+      incidents: db.incidents.map((inc) => (inc.id === incidentId ? updated : inc)),
+      users: updatedUsers,
+      notifications: getDB().notifications,
+    });
 
     await logAudit(
       'INCIDENT_RESOLVED',
@@ -659,7 +804,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const verifyBadge = async (userBadgeId: string): Promise<UserBadge> => {
     const verified = dbVerifyUserBadge(userBadgeId, currentUser?.id || 'admin');
-    await postDB({ user_badges: db.user_badges });
+    const updatedBadges = getDB().user_badges;
+    const updatedUsers = await applyUserProgressAndTier(
+      verified.user_id,
+      {},
+      updatedBadges
+    );
+    await postDB({
+      user_badges: updatedBadges,
+      users: updatedUsers,
+      notifications: getDB().notifications,
+    });
     await logAudit(
       'BADGE_VERIFIED',
       'user_badge',

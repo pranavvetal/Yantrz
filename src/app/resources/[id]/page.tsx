@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Resource Detail, Eligibility & Booking
+// Yantrz — Resource Detail, Eligibility & Booking
 // ============================================================
 
 "use client";
@@ -148,8 +148,7 @@ export default function ResourceDetailPage() {
         explanation_code: hasConflict ? 'WAITLISTED_SLOT_CONFLICT' : 'PENDING_HUMAN_REVIEW',
         message: hasConflict
           ? `Requested slot overlaps with an approved booking. You have been placed in position #1 on the waitlist with a priority score of ${scoreBreakdown.net_score}.`
-          : `Request routed for owner review. Priority score is ${scoreBreakdown.net_score}. Credits will be held only upon confirmation.`,
-        credit_hold: resource.hourly_rate * durationHours,
+          : `Request routed for owner review. Priority score is ${scoreBreakdown.net_score}.`,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -197,7 +196,7 @@ export default function ResourceDetailPage() {
             <span className="text-2xl">✓</span>
             <div>
               <p className="font-bold text-sm">
-                Booking request successfully submitted to Dr. Ananya Iyer!
+                Booking request successfully submitted to {owner?.full_name || 'the equipment owner'}!
               </p>
               <p className="text-xs text-emerald-700 mt-0.5">
                 Cryptographic audit log recorded. Redirecting to your bookings ledger...

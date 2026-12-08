@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Fair-Share & Priority Engine
+// Yantrz — Fair-Share & Priority Engine
 // ============================================================
 
 import type { PurposeType } from './types';

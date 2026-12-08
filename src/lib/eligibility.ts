@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Pre-flight Eligibility & Verification Logic
+// Yantrz — Pre-flight Eligibility & Verification Logic
 // ============================================================
 
 import { User, Resource, UserBadge, Certificate } from './types';
@@ -189,7 +189,7 @@ export function checkEligibility(
       label: 'Fair-Share Weekly Allocation Cap',
       status: 'fail',
       detail: `You have consumed ${weeklyHours} hrs of your ${weeklyCap} hrs weekly fair-share allotment.`,
-      fix_action: 'Fair-share credits refresh every Monday morning at 00:00',
+      fix_action: 'Fair-share weekly hours refresh every Monday morning at 00:00',
     });
   } else {
     checks.push({

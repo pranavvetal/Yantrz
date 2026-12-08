@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Anti-Monopolisation & Fairness Monitor
+// Yantrz — Anti-Monopolisation & Fairness Monitor
 // ============================================================
 
 "use client";

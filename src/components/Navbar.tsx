@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Responsive Role-Aware Navigation
+// Yantrz — Responsive Role-Aware Navigation
 // ============================================================
 
 "use client";
@@ -50,6 +50,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
   const roleColors: Record<string, string> = {
     student: 'bg-blue-100 text-blue-800 border-blue-200',
+    faculty: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     researcher: 'bg-cyan-100 text-cyan-800 border-cyan-200',
     owner: 'bg-purple-100 text-purple-800 border-purple-200',
     manager: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -81,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-lg font-black bg-gradient-to-r from-slate-900 to-indigo-900 bg-clip-text text-transparent leading-none">
-                  Yantaz
+                  Yantrz
                 </span>
               </div>
             </div>

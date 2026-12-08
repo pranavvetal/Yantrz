@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Role-Based Permission Control System
+// Yantrz — Role-Based Permission Control System
 // ============================================================
 
 import { User, Resource, Booking, AuditLog } from './types';

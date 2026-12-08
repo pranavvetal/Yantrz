@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Trust Tiers & Reputation Level-Up
+// Yantrz — Trust Tiers & Reputation Level-Up
 // ============================================================
 
 "use client";

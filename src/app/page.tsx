@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Discovery & Equipment Catalog
+// Yantrz — Discovery & Equipment Catalog
 // ============================================================
 
 "use client";
@@ -116,10 +116,6 @@ export default function DiscoveryPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-indigo-200">Fair-Share Score</span>
                   <span className="font-bold text-indigo-300">{currentUser.fair_share_score} pts</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-indigo-200">Credits Balance</span>
-                  <span className="font-bold text-amber-300">{currentUser.credits} credits</span>
                 </div>
               </div>
             )}
@@ -323,11 +319,6 @@ export default function DiscoveryPage() {
                       ₹{res.hourly_rate}
                     </span>
                     <span className="text-[11px] text-slate-500 font-medium"> / hour</span>
-                    {res.deposit_amount > 0 && (
-                      <span className="text-[10px] text-slate-400 block">
-                        +₹{res.deposit_amount} credit hold
-                      </span>
-                    )}
                   </div>
 
                   <span className="text-xs font-bold text-indigo-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">

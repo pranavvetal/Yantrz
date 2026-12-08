@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Incident Management, Delays & Penalties
+// Yantrz — Incident Management, Delays & Penalties
 // ============================================================
 
 "use client";

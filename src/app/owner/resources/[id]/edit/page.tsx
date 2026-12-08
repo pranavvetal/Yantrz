@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Edit Equipment Form
+// Yantrz — Edit Equipment Form
 // ============================================================
 
 "use client";
@@ -30,6 +30,7 @@ export default function EditResourcePage() {
   const [operatingEnd, setOperatingEnd] = useState('20:00');
   const [requiredBadgeId, setRequiredBadgeId] = useState<string>('');
   const [requiresSupervisor, setRequiresSupervisor] = useState(false);
+  const [supervisorPin, setSupervisorPin] = useState('4829');
   const [minTrustTier, setMinTrustTier] = useState<TrustTier>(1);
   const [rules, setRules] = useState('');
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([]);
@@ -53,6 +54,7 @@ export default function EditResourcePage() {
       setOperatingEnd(res.operating_hours?.end || '20:00');
       setRequiredBadgeId(res.required_badge_id || '');
       setRequiresSupervisor(res.requires_supervisor || false);
+      setSupervisorPin(res.supervisor_pin || '4829');
       setMinTrustTier(res.min_trust_tier || 0);
       setRules(res.rules || '');
 
@@ -110,6 +112,7 @@ export default function EditResourcePage() {
         operating_hours: { start: operatingStart, end: operatingEnd },
         required_badge_id: requiredBadgeId || null,
         requires_supervisor: requiresSupervisor,
+        supervisor_pin: requiresSupervisor ? (supervisorPin.trim() || '4829') : undefined,
         min_trust_tier: minTrustTier,
         rules,
       });
@@ -375,6 +378,24 @@ export default function EditResourcePage() {
               />
               <span>Requires On-Site Lab Supervisor PIN for Check-in</span>
             </label>
+
+            {requiresSupervisor && (
+              <div className="max-w-xs">
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Supervisor Unlock PIN (4–6 digits)
+                </label>
+                <input
+                  type="text"
+                  minLength={4}
+                  maxLength={6}
+                  required
+                  value={supervisorPin}
+                  onChange={(e) => setSupervisorPin(e.target.value.replace(/\D/g, ''))}
+                  placeholder="e.g. 4829"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">

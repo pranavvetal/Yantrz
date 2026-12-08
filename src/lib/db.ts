@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Single-Source Data Layer & Storage
+// Yantrz — Single-Source Data Layer & Storage
 // ============================================================
 
 import {

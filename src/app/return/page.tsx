@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Return Flow & Side-by-Side Inspection
+// Yantrz — Return Flow & Side-by-Side Inspection
 // ============================================================
 
 "use client";
@@ -162,7 +162,7 @@ export default function ReturnPage() {
               Return Inspection & Equipment Checkout
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Side-by-side condition comparison with check-in baseline. Disengages credit holds upon clean checkout.
+              Side-by-side condition comparison with check-in baseline and cryptographic return verification.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export default function ReturnPage() {
           <div className="my-6 p-4 bg-emerald-50 border border-emerald-300 rounded-2xl text-emerald-900 text-xs font-bold shadow-sm flex items-center gap-3">
             <span className="text-2xl">✓</span>
             <div>
-              <p>Return inspection confirmed! Security credit hold released.</p>
+              <p>Return inspection confirmed! Session closed cleanly.</p>
               <p className="text-[11px] text-emerald-700 font-normal mt-0.5">
                 Logged to immutable SHA-256 audit ledger. Redirecting...
               </p>
@@ -408,8 +408,8 @@ export default function ReturnPage() {
                   onChange={(e) => setExtensionHours(Number(e.target.value))}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold cursor-pointer"
                 >
-                  <option value={1}>+1 Hour (₹${resource?.hourly_rate})</option>
-                  <option value={2}>+2 Hours (₹${(resource?.hourly_rate || 0) * 2})</option>
+                  <option value={1}>+1 Hour (₹{resource?.hourly_rate})</option>
+                  <option value={2}>+2 Hours (₹{(resource?.hourly_rate || 0) * 2})</option>
                 </select>
               </div>
 

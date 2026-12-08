@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — PostgreSQL Database Connector & Client
+// Yantrz — PostgreSQL Database Connector & Client
 // ============================================================
 // Supports connection to any production SQL database (Postgres, Neon, Supabase, RDS)
 // via DATABASE_URL environment variable, with automatic fallback to JSON store.
@@ -93,10 +93,10 @@ export async function savePostgresDB(patch: Partial<LabloopDB>): Promise<boolean
       if (patch.users) {
         for (const u of patch.users) {
           await client.query(
-            `INSERT INTO users (id, email, full_name, role, avatar_url, trust_tier, fair_share_score, credits, no_show_count, weekly_booked_hours, on_time_returns, clean_condition_reports, open_incidents, good_standing, created_at, updated_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW())
-             ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, full_name = EXCLUDED.full_name, role = EXCLUDED.role, credits = EXCLUDED.credits, trust_tier = EXCLUDED.trust_tier, updated_at = NOW()`,
-            [u.id, u.email, u.full_name, u.role, u.avatar_url || null, u.trust_tier, u.fair_share_score, u.credits, u.no_show_count, u.weekly_booked_hours, u.on_time_returns, u.clean_condition_reports, u.open_incidents, u.good_standing, u.created_at]
+            `INSERT INTO users (id, email, full_name, role, avatar_url, trust_tier, fair_share_score, no_show_count, weekly_booked_hours, on_time_returns, clean_condition_reports, open_incidents, good_standing, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())
+             ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, full_name = EXCLUDED.full_name, role = EXCLUDED.role, trust_tier = EXCLUDED.trust_tier, updated_at = NOW()`,
+            [u.id, u.email, u.full_name, u.role, u.avatar_url || null, u.trust_tier, u.fair_share_score, u.no_show_count, u.weekly_booked_hours, u.on_time_returns, u.clean_condition_reports, u.open_incidents, u.good_standing, u.created_at]
           );
         }
       }

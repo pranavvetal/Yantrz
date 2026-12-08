@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Administrative Analytics & Insights
+// Yantrz — Administrative Analytics & Insights
 // ============================================================
 
 "use client";
@@ -16,48 +16,75 @@ import {
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
 } from 'recharts';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 
 export default function InsightsPage() {
-  const { resources, bookings, incidents, isMounted } = useAppContext();
+  const { resources, bookings, waitlist, incidents, auditLogs, certificates, isMounted } = useAppContext();
 
-  // 1. Utilisation Data per Resource
+  // 1. Live Utilisation Data per Resource
   const utilisationData = useMemo(() => {
     return resources.map((r) => {
       const rBookings = bookings.filter((b) => b.resource_id === r.id);
-      const bookedHours = rBookings.length * 2.5; // average session
+      const bookedHours = rBookings.reduce((sum, b) => {
+        const hrs = (new Date(b.end_time).getTime() - new Date(b.start_time).getTime()) / 3600000;
+        return sum + (Number.isFinite(hrs) && hrs > 0 ? hrs : 0);
+      }, 0);
       const totalAvailableHours = 12 * 7; // 84 hrs/week
       const utilPercent = Math.min(100, Math.round((bookedHours / totalAvailableHours) * 100));
-      const idleHours = Math.max(0, totalAvailableHours - bookedHours);
 
       return {
-        name: r.name.split(' ')[0] + ' ' + (r.name.split(' ')[1] || ''),
+        name: r.name.split(' ').slice(0, 2).join(' '),
         utilization: utilPercent,
-        idleHours,
+        bookedHours: Math.round(bookedHours * 10) / 10,
         bookingsCount: rBookings.length,
       };
     });
   }, [resources, bookings]);
 
-  // 2. Share by Role Category (Gini Fairness Index data)
-  const roleShareData = [
-    { name: 'Undergrad Capstone Teams', value: 48, color: '#4f46e5' },
-    { name: 'Graduate & Postdoc Research', value: 34, color: '#06b6d4' },
-    { name: 'Startup Incubator Prototypes', value: 18, color: '#8b5cf6' },
-  ];
+  // 2. Live Bookings by Purpose Type
+  const purposeShareData = useMemo(() => {
+    const counts: Record<string, number> = {
+      course_project: 0,
+      research: 0,
+      startup_prototype: 0,
+      casual_use: 0,
+    };
+    bookings.forEach((b) => {
+      counts[b.purpose_type] = (counts[b.purpose_type] || 0) + 1;
+    });
 
-  // 3. Weekly Hours Trend
-  const trendData = [
-    { week: 'Wk 1 (Sep)', hours: 42, waitlist: 8 },
-    { week: 'Wk 2 (Sep)', hours: 68, waitlist: 14 },
-    { week: 'Wk 3 (Oct)', hours: 94, waitlist: 22 },
-    { week: 'Wk 4 (Oct)', hours: 128, waitlist: 31 },
-    { week: 'Wk 5 (Now)', hours: 154, waitlist: 19 },
-  ];
+    return [
+      { name: 'Course Projects', value: counts.course_project, color: '#4f46e5' },
+      { name: 'Academic Research', value: counts.research, color: '#06b6d4' },
+      { name: 'Startup Prototypes', value: counts.startup_prototype, color: '#8b5cf6' },
+      { name: 'General / Casual', value: counts.casual_use, color: '#10b981' },
+    ];
+  }, [bookings]);
+
+  // 3. Live Booking Status Breakdown
+  const statusBreakdownData = useMemo(() => {
+    const statuses = ['pending', 'approved', 'checked_in', 'returned', 'waitlisted', 'overdue', 'cancelled'];
+    return statuses.map((s) => ({
+      status: s.replace('_', ' '),
+      count: bookings.filter((b) => b.status === s).length,
+    }));
+  }, [bookings]);
+
+  const totalBookedHours = useMemo(() => {
+    return (
+      Math.round(
+        bookings.reduce((sum, b) => {
+          const hrs = (new Date(b.end_time).getTime() - new Date(b.start_time).getTime()) / 3600000;
+          return sum + (Number.isFinite(hrs) && hrs > 0 ? hrs : 0);
+        }, 0) * 10
+      ) / 10
+    );
+  }, [bookings]);
+
+  const approvedCertsCount = certificates.filter((c) => c.status === 'approved').length;
+  const resolvedIncidentsCount = incidents.filter((i) => i.status === 'resolved').length;
 
   if (!isMounted) {
     return (
@@ -78,20 +105,22 @@ export default function InsightsPage() {
             <div className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full text-xs font-semibold mb-2">
               <span>Campus Resource Utilization Telemetry</span>
               <span>•</span>
-              <span>Dean of Engineering Oversight</span>
+              <span>Live System Metrics</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-              Yantaz System Insights &amp; Utilization Analytics
+              Yantrz System Insights &amp; Utilization Analytics
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Quantifiable evidence of unlocked equipment capacity, fair allocation distribution, and equipment health metrics.
+              Live metrics computed directly from active reservations, equipment catalog, waitlists, and the audit ledger.
             </p>
           </div>
 
           <div className="bg-white px-4 py-2 rounded-2xl border border-slate-200 text-xs">
-            <span className="text-slate-400 block font-bold uppercase text-[9px]">Gini Fairness Index</span>
-            <span className="text-xl font-black text-emerald-600">0.18</span>
-            <span className="text-slate-400 text-[10px] block">Highly equitable access</span>
+            <span className="text-slate-400 block font-bold uppercase text-[9px]">Active Fleet</span>
+            <span className="text-xl font-black text-emerald-600">
+              {resources.filter((r) => r.status === 'available').length} / {resources.length}
+            </span>
+            <span className="text-slate-400 text-[10px] block">Operational assets</span>
           </div>
         </div>
 
@@ -99,25 +128,25 @@ export default function InsightsPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8">
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Hours Unlocked
+              Booked Hours
             </span>
-            <span className="text-2xl font-black text-indigo-900 mt-1 block">536 hrs</span>
-            <span className="text-[11px] text-emerald-600 font-semibold">+38% vs prior term</span>
+            <span className="text-2xl font-black text-indigo-900 mt-1 block">{totalBookedHours} hrs</span>
+            <span className="text-[11px] text-slate-500">{bookings.length} total reservations</span>
           </div>
 
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Avg Approval Turnaround
+              Audit Blocks Signed
             </span>
-            <span className="text-2xl font-black text-slate-900 mt-1 block">3.4 hrs</span>
-            <span className="text-[11px] text-slate-500">Human owner review speed</span>
+            <span className="text-2xl font-black text-slate-900 mt-1 block">{auditLogs.length}</span>
+            <span className="text-[11px] text-slate-500">SHA-256 chained entries</span>
           </div>
 
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Active Waitlist Size
+              Active Waitlist
             </span>
-            <span className="text-2xl font-black text-purple-700 mt-1 block">12 users</span>
+            <span className="text-2xl font-black text-purple-700 mt-1 block">{waitlist.length} entries</span>
             <span className="text-[11px] text-slate-500">Auto-promoted on cancel</span>
           </div>
 
@@ -126,9 +155,9 @@ export default function InsightsPage() {
               Incident Rate
             </span>
             <span className="text-2xl font-black text-rose-600 mt-1 block">
-              {(incidents.length / (bookings.length || 1) * 100).toFixed(1)}%
+              {bookings.length > 0 ? ((incidents.length / bookings.length) * 100).toFixed(1) : '0.0'}%
             </span>
-            <span className="text-[11px] text-slate-500">All handled with audit</span>
+            <span className="text-[11px] text-slate-500">{incidents.length} total incidents</span>
           </div>
         </div>
 
@@ -140,7 +169,7 @@ export default function InsightsPage() {
               Resource Utilization Rate (%)
             </h2>
             <p className="text-xs text-slate-400 mb-6">
-              Percentage of weekly operating capacity consumed by approved research sessions.
+              Percentage of 84-hour weekly capacity booked per listed asset.
             </p>
 
             <div className="h-64 w-full">
@@ -156,38 +185,24 @@ export default function InsightsPage() {
             </div>
           </div>
 
-          {/* Chart 2: Weekly Hours Unlocked Trend */}
+          {/* Chart 2: Booking Status Breakdown */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-1">
-              Unlocked Machine Hours per Week
+              Booking Lifecycle Breakdown
             </h2>
             <p className="text-xs text-slate-400 mb-6">
-              Growth trajectory of lab hours shared across campus departments.
+              Live count of reservations by current workflow state.
             </p>
 
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trendData}>
+                <BarChart data={statusBreakdownData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="status" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Line
-                    type="monotone"
-                    dataKey="hours"
-                    stroke="#059669"
-                    strokeWidth={3}
-                    dot={{ r: 5 }}
-                    name="Hours Unlocked"
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="waitlist"
-                    stroke="#9333ea"
-                    strokeWidth={2}
-                    name="Waitlist Size"
-                  />
-                </LineChart>
+                  <Bar dataKey="count" fill="#059669" radius={[8, 8, 0, 0]} name="Reservations" />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
@@ -195,75 +210,81 @@ export default function InsightsPage() {
           {/* Chart 3: Fair Allocation Distribution Pie */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-1">
-              Fair Allocation Distribution (By User Need)
+              Reservations by Purpose Type
             </h2>
             <p className="text-xs text-slate-400 mb-4">
-              Breakdown of hours across project types. Anti-hoarding algorithms ensure capstone students receive guaranteed quotas.
+              Live distribution across academic courses, research, startups, and general use.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-              <div className="h-56 w-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={roleShareData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={75}
-                      innerRadius={45}
-                    >
-                      {roleShareData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+            {bookings.length === 0 ? (
+              <div className="h-56 flex items-center justify-center text-xs text-slate-400">
+                No reservations recorded yet.
               </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="h-56 w-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={purposeShareData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={75}
+                        innerRadius={45}
+                      >
+                        {purposeShareData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
 
-              <div className="space-y-3 text-xs flex-1">
-                {roleShareData.map((d, i) => (
-                  <div key={i} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
-                      <span className="font-semibold text-slate-700">{d.name}</span>
+                <div className="space-y-3 text-xs flex-1">
+                  {purposeShareData.map((d, i) => (
+                    <div key={i} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
+                        <span className="font-semibold text-slate-700">{d.name}</span>
+                      </div>
+                      <span className="font-black text-slate-900">{d.value}</span>
                     </div>
-                    <span className="font-black text-slate-900">{d.value}%</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Institutional Compliance Card */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs text-xs space-y-4">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-              Campus Auditability &amp; Risk Guarantee
+              Campus Auditability &amp; Governance
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              Every equipment activation in Yantaz is linked to a cryptographic SHA-256 hash block. Insurance deductibles, safety checks, and supervisor endorsements are verifiable by university risk officers in real time.
+              Every equipment activation in Yantrz is linked to a cryptographic SHA-256 hash block for verifiable safety checks and supervisor approvals.
             </p>
 
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-semibold text-slate-700">Audit Blocks Signed:</span>
-                <span className="font-mono font-bold text-slate-900">{bookings.length * 4 + 12}</span>
+                <span className="font-mono font-bold text-slate-900">{auditLogs.length}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-semibold text-slate-700">Digital Certificates Verified:</span>
-                <span className="font-bold text-emerald-600">100% Human Endorsed</span>
+                <span className="font-semibold text-slate-700">Certificates Approved:</span>
+                <span className="font-bold text-emerald-600">
+                  {approvedCertsCount} / {certificates.length}
+                </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-semibold text-slate-700">Tamper Rate:</span>
-                <span className="font-bold text-emerald-600">0.00% (Mathematical Guarantee)</span>
+                <span className="font-semibold text-slate-700">Incidents Resolved:</span>
+                <span className="font-bold text-slate-900">
+                  {resolvedIncidentsCount} / {incidents.length}
+                </span>
               </div>
             </div>
-
-            <p className="text-[11px] text-slate-400 italic">
-              Illustrative simulation data dynamically updated based on active localStorage session events.
-            </p>
           </div>
         </div>
       </main>

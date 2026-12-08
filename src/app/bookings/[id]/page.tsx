@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Booking Audit Timeline & Verification
+// Yantrz — Booking Audit Timeline & Verification
 // ============================================================
 
 "use client";
@@ -113,7 +113,7 @@ export default function BookingDetailPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
               <span className="text-slate-400 block font-semibold text-[10px] uppercase">
                 Applicant
@@ -132,18 +132,6 @@ export default function BookingDetailPage() {
               <span className="text-slate-500 text-[11px]">
                 {new Date(booking.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
                 {new Date(booking.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-
-            <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-              <span className="text-slate-400 block font-semibold text-[10px] uppercase">
-                Credit Deposit Hold
-              </span>
-              <span className="font-bold text-slate-900 mt-0.5 block">
-                ₹{booking.credit_hold || 30}.00
-              </span>
-              <span className="text-slate-500 text-[11px]">
-                {['returned', 'cancelled'].includes(booking.status) ? 'Hold Released ✓' : 'Held in Escrow'}
               </span>
             </div>
           </div>

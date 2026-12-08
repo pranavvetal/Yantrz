@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Secure Login & Account Creation
+// Yantrz — Secure Login & Account Creation
 // ============================================================
 
 "use client";
@@ -9,11 +9,21 @@ import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/lib/context';
 import { User, UserRole } from '@/lib/types';
 import { postDB } from '@/lib/db';
+import { DEMO_ACCOUNTS, seedUserBadges } from '@/lib/seed';
 import toast from 'react-hot-toast';
+
+const ROLE_LABELS: Record<UserRole, { label: string; badgeClass: string }> = {
+  student: { label: 'Student', badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+  faculty: { label: 'Faculty', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+  researcher: { label: 'Researcher', badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30' },
+  owner: { label: 'Owner', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
+  manager: { label: 'Manager', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+  admin: { label: 'Admin', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+};
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, users } = useAppContext();
+  const { login, users, userBadges, refreshDB } = useAppContext();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
 
@@ -102,9 +112,8 @@ export default function LoginPage() {
       name: regFullName.trim(),
       role: regRole,
       avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-      trust_tier: regRole === 'researcher' || regRole === 'owner' ? 2 : 1,
+      trust_tier: regRole === 'researcher' || regRole === 'faculty' || regRole === 'owner' ? 2 : 1,
       fair_share_score: 100,
-      credits: regRole === 'owner' ? 500 : 100,
       no_show_count: 0,
       weekly_booked_hours: 0,
       on_time_returns: 5,
@@ -123,11 +132,44 @@ export default function LoginPage() {
       passwords[newUserId] = regPassword;
       localStorage.setItem('labloop_passwords', JSON.stringify(passwords));
 
-      login(newUserId);
+      login(newUserId, newUser);
+      refreshDB();
       toast.success(`Account created successfully for ${regFullName}!`);
       router.push('/');
     } catch (err) {
       toast.error('Failed to create account. Please try again.');
+    }
+  };
+
+  const handleDemoLogin = async (demoAccount: User) => {
+    setErrorMessage(null);
+    setIsNewAccountPrompt(false);
+
+    const existing = users.find(
+      (u) => u.id === demoAccount.id || u.email.toLowerCase() === demoAccount.email.toLowerCase()
+    );
+
+    if (existing) {
+      login(existing.id, existing);
+      toast.success(`Demo signed in as ${existing.full_name} (${ROLE_LABELS[existing.role].label})`);
+      router.push('/');
+      return;
+    }
+
+    try {
+      const missingBadges = seedUserBadges.filter(
+        (ub) => ub.user_id === demoAccount.id && !userBadges.some((cur) => cur.id === ub.id)
+      );
+      await postDB({
+        users: [...users, demoAccount],
+        ...(missingBadges.length > 0 ? { user_badges: [...userBadges, ...missingBadges] } : {}),
+      });
+      refreshDB();
+      login(demoAccount.id, demoAccount);
+      toast.success(`Demo signed in as ${demoAccount.full_name} (${ROLE_LABELS[demoAccount.role].label})`);
+      router.push('/');
+    } catch {
+      toast.error('Failed to load demo account. Please try again.');
     }
   };
 
@@ -139,7 +181,7 @@ export default function LoginPage() {
           Y
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Yantaz
+          Yantrz
         </h1>
         <p className="mt-2 text-sm text-slate-300">
           Campus Lab Equipment & Space Sharing Platform
@@ -297,6 +339,7 @@ export default function LoginPage() {
                   className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="student">Student</option>
+                  <option value="faculty">Faculty</option>
                   <option value="researcher">Researcher</option>
                   <option value="owner">Equipment Owner</option>
                   <option value="manager">Lab Manager</option>
@@ -351,6 +394,50 @@ export default function LoginPage() {
             </form>
           )}
 
+        </div>
+
+        {/* Demo Quick Login Shortcuts (All Roles) */}
+        <div className="mt-6 bg-slate-800/70 border border-slate-700/80 rounded-3xl p-5 shadow-xl backdrop-blur-xl">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
+                Demo Quick Sign-In
+              </h2>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                One-click shortcut for every campus role
+              </p>
+            </div>
+            <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              All 6 Roles
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {DEMO_ACCOUNTS.map((acc) => {
+              const roleMeta = ROLE_LABELS[acc.role];
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => handleDemoLogin(acc)}
+                  className="group flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-slate-700 hover:border-indigo-500/60 text-left transition shadow-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${roleMeta.badgeClass}`}>
+                        {roleMeta.label}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-white truncate">{acc.full_name}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{acc.email}</p>
+                  </div>
+                  <span className="text-slate-500 group-hover:text-indigo-400 text-xs font-bold transition shrink-0">
+                    →
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

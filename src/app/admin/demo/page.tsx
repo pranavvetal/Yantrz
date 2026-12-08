@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Judge Demo Sandbox & Simulation Controls
+// Yantrz — Judge Demo Sandbox & Simulation Controls
 // ============================================================
 
 "use client";

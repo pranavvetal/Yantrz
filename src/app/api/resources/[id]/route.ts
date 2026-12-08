@@ -1,5 +1,5 @@
 // ============================================================
-// Yantaz — Single Resource API
+// Yantrz — Single Resource API
 // ============================================================
 // PATCH /api/resources/[id]  -> update a resource
 // DELETE /api/resources/[id] -> delete a resource
