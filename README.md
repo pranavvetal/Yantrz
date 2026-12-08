@@ -2,7 +2,7 @@
 
 > **Campus Lab & Equipment Sharing Platform** — A trusted platform for university labs, academic makerspaces, and research facilities featuring verified eligibility, explainable fair-share allocation, role-gated QR placard generation & live QR camera check-in/out with server-verified Supervisor PINs, progressive Trust Tiers, and a tamper-evident SHA-256 audit ledger.
 
-- **Vertical:** Campus EdTech / Academic Lab & Research Operations
+- **Chosen Vertical:** Campus (Academic Lab Operations & Campus Automation)
 - **Live Application:** [https://yantrz.onrender.com/](https://yantrz.onrender.com/)
 
 ---
