@@ -38,9 +38,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
   const navLinks = [
     { name: 'Discovery', path: '/', roles: ['student', 'faculty', 'researcher', 'owner', 'manager', 'admin'] },
-    { name: 'My Bookings', path: '/my-bookings', roles: ['student', 'faculty', 'researcher', 'owner', 'manager', 'admin'] },
+    { name: 'My Bookings', path: '/my-bookings', roles: ['student', 'faculty', 'researcher', 'owner'] },
     { name: 'Owner Portal', path: '/owner', roles: ['owner', 'manager', 'admin'] },
-    { name: 'Check-in & Out', path: '/checkin', roles: ['student', 'faculty', 'researcher', 'owner', 'manager', 'admin'] },
+    { name: 'Check-in & Out', path: '/checkin', roles: ['student', 'faculty', 'researcher', 'owner'] },
     { name: 'Incidents', path: '/owner/incidents', roles: ['owner', 'manager', 'admin'] },
     { name: 'Verifications', path: '/manager/verifications', roles: ['manager', 'admin'] },
     { name: 'Insights', path: '/admin/insights', roles: ['manager', 'admin'] },

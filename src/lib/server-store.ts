@@ -67,8 +67,9 @@ export async function saveServerDB(db: LabloopDB): Promise<void> {
 export async function loadServerDB(): Promise<LabloopDB | null> {
   try {
     const raw = await fs.readFile(DB_PATH, 'utf-8');
+    if (!raw.trim()) return null;
     const parsed = JSON.parse(raw) as LabloopDB;
-    if (!parsed.version || parsed.version < 1) {
+    if (!parsed.version || parsed.version < 1 || !Array.isArray(parsed.users) || parsed.users.length === 0) {
       return null;
     }
     return parsed;

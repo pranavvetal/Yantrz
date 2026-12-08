@@ -26,11 +26,19 @@ export default function DiscoveryPage() {
 
   // Filters & Sorting state
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [locationFilter, setLocationFilter] = useState('');
   const [eligibleOnly, setEligibleOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState<number>(100000);
   const [sortBy, setSortBy] = useState<'relevance' | 'price_asc' | 'price_desc' | 'soonest'>('relevance');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Sliding underline measurement for category tabs
   const tabsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -55,13 +63,14 @@ export default function DiscoveryPage() {
 
   // Filtered & Sorted Resources
   const filteredResources = useMemo(() => {
+    const q = debouncedSearchTerm.trim().toLowerCase();
     return resources
       .filter((res) => {
         const searchMatches =
-          !searchTerm ||
-          res.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          res.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          res.location.toLowerCase().includes(searchTerm.toLowerCase());
+          !q ||
+          res.name.toLowerCase().includes(q) ||
+          res.description.toLowerCase().includes(q) ||
+          res.location.toLowerCase().includes(q);
 
         const categoryMatches =
           selectedCategory === 'all' || res.category === selectedCategory;
@@ -86,7 +95,7 @@ export default function DiscoveryPage() {
         }
         return 0;
       });
-  }, [resources, searchTerm, selectedCategory, locationFilter, eligibleOnly, maxPrice, sortBy, currentUser]);
+  }, [resources, debouncedSearchTerm, selectedCategory, locationFilter, eligibleOnly, maxPrice, sortBy, currentUser]);
 
   if (!isMounted) {
     return (

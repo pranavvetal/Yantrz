@@ -2,8 +2,12 @@ node_modules
 .next/
 out/
 build/
+dist/
 coverage/
-.env*
-!.env.example
-.env.local
+venv/
+*.log
+.DS_Store
 tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example

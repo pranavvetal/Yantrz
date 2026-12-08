@@ -44,10 +44,16 @@ export default function CheckInPage() {
   const [supervisorError, setSupervisorError] = useState<string | null>(null);
   const [isActivating, setIsActivating] = useState(false);
 
-  // Eligible bookings for the current user (approved or active)
+  // Eligible bookings for the current user (approved for check-in, or active checked_in for check-out)
   const myApprovedBookings = useMemo(() => {
     return bookings.filter(
       (b) => b.user_id === currentUser?.id && b.status === 'approved'
+    );
+  }, [bookings, currentUser]);
+
+  const myActiveCheckedInBookings = useMemo(() => {
+    return bookings.filter(
+      (b) => b.user_id === currentUser?.id && b.status === 'checked_in'
     );
   }, [bookings, currentUser]);
 
@@ -229,14 +235,9 @@ export default function CheckInPage() {
     setSupervisorError(null);
 
     if (matchedResource?.requires_supervisor) {
-      const expectedPin = matchedResource.supervisor_pin?.trim();
       if (!supervisorPin.trim()) {
-        setSupervisorError('Supervisor PIN is required.');
-        return;
-      }
-      if (expectedPin && supervisorPin.trim() !== expectedPin) {
         setSupervisorError(
-          `Invalid Supervisor PIN. Please have ${assignedSupervisor?.full_name || 'the lab supervisor'} enter the resource PIN.`
+          `Supervisor PIN is required. Please have ${assignedSupervisor?.full_name || 'the lab supervisor'} enter the resource PIN.`
         );
         return;
       }
@@ -289,6 +290,26 @@ export default function CheckInPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+        {myActiveCheckedInBookings.length > 0 && step === 'scan' && (
+          <div className="mb-6 p-4 bg-white border border-[#cfd5df] border-l-4 border-l-[#e0a82e] rounded-[3px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div className="text-xs">
+              <p className="font-semibold text-[#23272e]">
+                You have {myActiveCheckedInBookings.length} active equipment session{myActiveCheckedInBookings.length > 1 ? 's' : ''} in progress.
+              </p>
+              <p className="text-[#4b5360] mt-0.5">
+                Ready to check out? Complete your side-by-side return inspection to release the asset.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/return')}
+              className="px-4 py-2 bg-[#23272e] text-white text-xs font-semibold uppercase tracking-[0.06em] rounded-[3px] hover:bg-[#3a404a] shrink-0"
+            >
+              Check-out / Return →
+            </button>
+          </div>
+        )}
+
         {/* Step Indicator */}
         <div className="flex items-center justify-center gap-2 mb-8 text-xs font-semibold">
           <span className={`px-3 py-1 rounded-[3px] border ${step === 'scan' ? 'bg-[#23272e] text-white border-[#23272e]' : 'bg-white text-[#4b5360] border-[#cfd5df]'}`}>

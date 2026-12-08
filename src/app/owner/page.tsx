@@ -520,7 +520,14 @@ export default function OwnerDashboard() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => router.push(`/resources/${res.id}/qr`)}
+                    className="px-4 py-2 bg-[#23272e] text-white rounded-[3px] font-bold hover:bg-[#3a404a] transition"
+                  >
+                    QR Placard
+                  </button>
+
                   <button
                     onClick={() => {
                       setMaintenanceResource(res);

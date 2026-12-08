@@ -3,6 +3,7 @@
 // ============================================================
 
 import { User, TrustTier } from './types';
+import { TRUST_TIER_THRESHOLDS } from './constants';
 
 export interface TrustTierMilestone {
   tier: TrustTier;
@@ -66,24 +67,27 @@ export function computeTrustTier(user: User, verifiedBadgesCount: number): Trust
     return 0;
   }
 
+  const t3 = TRUST_TIER_THRESHOLDS[3];
   if (
-    verifiedBadgesCount >= 3 &&
-    user.on_time_returns >= 15 &&
-    user.clean_condition_reports >= 15
+    verifiedBadgesCount >= t3.minBadges &&
+    user.on_time_returns >= t3.minReturns &&
+    user.clean_condition_reports >= t3.minCleanReports
   ) {
     return 3;
   }
 
+  const t2 = TRUST_TIER_THRESHOLDS[2];
   if (
-    verifiedBadgesCount >= 2 &&
-    user.on_time_returns >= 5 &&
-    user.clean_condition_reports >= 5 &&
+    verifiedBadgesCount >= t2.minBadges &&
+    user.on_time_returns >= t2.minReturns &&
+    user.clean_condition_reports >= t2.minCleanReports &&
     user.no_show_count === 0
   ) {
     return 2;
   }
 
-  if (verifiedBadgesCount >= 1 && user.on_time_returns >= 1) {
+  const t1 = TRUST_TIER_THRESHOLDS[1];
+  if (verifiedBadgesCount >= t1.minBadges && user.on_time_returns >= t1.minReturns) {
     return 1;
   }
 

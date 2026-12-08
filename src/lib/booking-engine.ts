@@ -2,9 +2,10 @@
 // Yantrz — Explainable Fair-Allocation Booking Engine
 // ============================================================
 
-import type { User, Resource, Booking, PurposeType } from './types';
+import type { User, Resource, Booking, PurposeType, WaitlistEntry, Group } from './types';
 import { LabloopDB } from './db';
 import { checkEligibility } from './eligibility';
+import { DEFAULT_DAILY_BOOKING_CAP } from './constants';
 import {
   computeWaitlistPosition,
 } from './algorithms';
@@ -265,7 +266,7 @@ export function evaluateBookingRequest(
       detail: `Slot conflicts with confirmed session ${resourceConflicts[0].id}.`,
     });
 
-    const waitlistEntries = (db.waitlist || []).filter((w: any) => w.resource_id === resource.id);
+    const waitlistEntries = (db.waitlist || []).filter((w: WaitlistEntry) => w.resource_id === resource.id);
     const position = computeWaitlistPosition(waitlistEntries);
     const suggested_slots = findNearestFreeSlots(resource, start, durationHours, db.bookings || []);
 
@@ -284,8 +285,8 @@ export function evaluateBookingRequest(
   // -----------------------------------------------------------
 
   // Group / Shared usage detection
-  const userGroups = (db.groups || []).filter((g: any) => g.member_ids.includes(user.id));
-  const teamMemberIds = userGroups.flatMap((g: any) => g.member_ids);
+  const userGroups = (db.groups || []).filter((g: Group) => g.member_ids.includes(user.id));
+  const teamMemberIds = userGroups.flatMap((g: Group) => g.member_ids);
 
   // Daily quota per user (and team)
   const dayBookings = (db.bookings || []).filter((b: Booking) => {
@@ -294,7 +295,7 @@ export function evaluateBookingRequest(
     return isSameDate && isUserOrTeam && ['approved', 'checked_in', 'pending'].includes(b.status);
   });
 
-  const dailyCap = resource.max_per_day || 2;
+  const dailyCap = resource.max_per_day || DEFAULT_DAILY_BOOKING_CAP;
   if (dayBookings.length >= dailyCap) {
     checks.push({
       id: 'daily_quota',
@@ -303,7 +304,7 @@ export function evaluateBookingRequest(
       detail: `Daily cap of ${dailyCap} sessions reached for today (including shared team quota).`,
     });
 
-    const waitlistEntries = (db.waitlist || []).filter((w: any) => w.resource_id === resource.id);
+    const waitlistEntries = (db.waitlist || []).filter((w: WaitlistEntry) => w.resource_id === resource.id);
     const position = computeWaitlistPosition(waitlistEntries);
 
     return {

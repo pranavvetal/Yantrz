@@ -75,7 +75,7 @@ export default function PrivacyPage() {
               Unlike conventional database systems where administrative accounts can silently delete logs, Yantrz implements a <strong>merkle-linked SHA-256 hash chain</strong>. Each event records the hash of the preceding block:
             </p>
             <div className="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-[11px] space-y-1">
-              <p className="text-emerald-400">// Mathematical integrity rule:</p>
+              <p className="text-emerald-400">{'// Mathematical integrity rule:'}</p>
               <p>Block[N].hash = SHA-256(Block[N-1].hash + CanonicalJSON(Block[N].data))</p>
             </div>
             <p className="text-slate-500 text-[11px]">

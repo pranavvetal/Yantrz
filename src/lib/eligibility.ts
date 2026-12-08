@@ -4,6 +4,7 @@
 
 import { User, Resource, UserBadge, Certificate } from './types';
 import { getDB } from './db';
+import { DEFAULT_MAX_BOOKING_HOURS, WEEKLY_BOOKING_CAP_HOURS } from './constants';
 
 export interface EligibilityCheckItem {
   id: string;
@@ -180,8 +181,8 @@ export function checkEligibility(
 
   // 6. Weekly Hour Allocation
   const weeklyHours = user.weekly_booked_hours || 0;
-  const maxBooking = resource.max_booking_hours || 4;
-  const weeklyCap = 30; // standard university policy cap
+  const maxBooking = resource.max_booking_hours || DEFAULT_MAX_BOOKING_HOURS;
+  const weeklyCap = WEEKLY_BOOKING_CAP_HOURS; // centralized university policy cap
 
   if (weeklyHours + maxBooking > weeklyCap) {
     checks.push({

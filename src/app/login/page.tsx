@@ -105,45 +105,33 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      let found = users.find((u) => u.email.toLowerCase() === emailTrimmed);
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailTrimmed,
+          password: loginPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-      if (!found) {
-        const demoMatch = DEMO_ACCOUNTS.find(
-          (d) => d.email.toLowerCase() === emailTrimmed
-        );
-        if (demoMatch) {
-          const missingBadges = seedUserBadges.filter(
-            (ub) => ub.user_id === demoMatch.id && !userBadges.some((cur) => cur.id === ub.id)
-          );
-          await postDB({
-            users: [...users, demoMatch],
-            ...(missingBadges.length > 0 ? { user_badges: [...userBadges, ...missingBadges] } : {}),
-          });
-          refreshDB();
-          found = demoMatch;
-        }
-      }
-
-      if (!found) {
-        setErrorMessage('No account found with this email address.');
-        setIsNewAccountPrompt(true);
-        toast.error('No account found with this email address.');
+      if (!res.ok) {
+        const msg = data.error || 'Unable to sign in. Please check your credentials.';
+        setErrorMessage(msg);
+        setIsNewAccountPrompt(res.status === 401 && msg.toLowerCase().includes('no account'));
+        toast.error(msg);
         return;
       }
 
-      const passwords = JSON.parse(localStorage.getItem('labloop_passwords') || '{}');
-      const storedPass = passwords[found.id];
-
-      if (storedPass && storedPass !== loginPassword) {
-        setErrorMessage('Incorrect password. Please try again.');
-        setIsNewAccountPrompt(false);
-        toast.error('Incorrect password.');
-        return;
+      if (data.user) {
+        await refreshDB();
+        login(data.user.id, data.user);
+        toast.success(`Welcome back, ${data.user.full_name}.`);
+        router.push('/');
       }
-
-      login(found.id, found);
-      toast.success(`Welcome back, ${found.full_name}.`);
-      router.push('/');
+    } catch {
+      setErrorMessage('Network error while signing in. Please try again.');
+      toast.error('Network error while signing in.');
     } finally {
       setIsSubmitting(false);
     }
@@ -170,42 +158,33 @@ export default function LoginPage() {
       return;
     }
 
-    const existing = users.find((u) => u.email.toLowerCase() === emailTrimmed);
-    if (existing) {
-      setRegError(`An account with email "${regEmail}" already exists. Please sign in.`);
-      return;
-    }
-
     setIsSubmitting(true);
-    const newUserId = `usr-${Date.now()}`;
-    const newUser: User = {
-      id: newUserId,
-      email: emailTrimmed,
-      full_name: regFullName.trim(),
-      name: regFullName.trim(),
-      role: regRole,
-      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-      trust_tier: regRole === 'researcher' || regRole === 'faculty' || regRole === 'owner' ? 2 : 1,
-      no_show_count: 0,
-      weekly_booked_hours: 0,
-      on_time_returns: 5,
-      clean_condition_reports: 5,
-      open_incidents: 0,
-      good_standing: true,
-      created_at: new Date().toISOString(),
-    };
-
     try {
-      await postDB({ users: [newUser, ...users] });
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: regFullName.trim(),
+          email: emailTrimmed,
+          role: regRole,
+          password: regPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-      const passwords = JSON.parse(localStorage.getItem('labloop_passwords') || '{}');
-      passwords[newUserId] = regPassword;
-      localStorage.setItem('labloop_passwords', JSON.stringify(passwords));
+      if (!res.ok) {
+        const msg = data.error || 'Failed to create account. Please try again.';
+        setRegError(msg);
+        toast.error(msg);
+        return;
+      }
 
-      login(newUserId, newUser);
-      refreshDB();
-      toast.success(`Account created for ${regFullName.trim()}.`);
-      router.push('/');
+      if (data.user) {
+        await refreshDB();
+        login(data.user.id, data.user);
+        toast.success(`Account created for ${data.user.full_name}.`);
+        router.push('/');
+      }
     } catch {
       setRegError('Failed to create account. Please try again.');
       toast.error('Failed to create account.');

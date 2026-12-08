@@ -146,12 +146,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     setIsMounted(true);
 
-    // Boot up with authoritative server data (or fallback)
-    fetchDB().then(({ db: dbSnapshot, source }) => {
+    // Boot up with authoritative server data (or fallback) and sync server session
+    Promise.all([
+      fetchDB(),
+      fetch('/api/auth/session').then((r) => (r.ok ? r.json() : { user: null })).catch(() => ({ user: null })),
+    ]).then(([{ db: dbSnapshot, source }, sessionData]) => {
       setDb({ ...dbSnapshot });
       setSyncSource(source);
 
-      // Load active user
+      if (sessionData?.user) {
+        setCurrentUserState(sessionData.user);
+        localStorage.setItem(CURRENT_USER_KEY, sessionData.user.id);
+        return;
+      }
+
+      // Load active user from localStorage fallback
       const savedUserId = localStorage.getItem(CURRENT_USER_KEY);
       if (savedUserId) {
         const found = dbSnapshot.users.find((u) => u.id === savedUserId);
@@ -161,7 +170,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           setCurrentUserState(dbSnapshot.users[0]);
         }
       } else {
-        // Default to student Alex
         const defaultUser = dbSnapshot.users[0];
         setCurrentUserState(defaultUser);
         localStorage.setItem(CURRENT_USER_KEY, defaultUser.id);
@@ -197,6 +205,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setCurrentUserState(null);
     localStorage.removeItem(CURRENT_USER_KEY);
     localStorage.removeItem('labloop_user');
+    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
   };
 
   const resetData = () => {
@@ -531,12 +540,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const resource = db.resources.find((r) => r.id === b.resource_id);
 
     if (resource?.requires_supervisor) {
-      const expectedPin = resource.supervisor_pin?.trim();
       if (!supervisorPin || !supervisorPin.trim()) {
         throw new Error('Supervisor PIN verification required for this high-containment asset.');
       }
-      if (expectedPin && supervisorPin.trim() !== expectedPin) {
-        throw new Error('Invalid Supervisor PIN. Please verify with the assigned lab supervisor.');
+      const verifyRes = await fetch('/api/checkin/verify-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId, pin: supervisorPin.trim() }),
+      });
+      if (!verifyRes.ok) {
+        const errData = await verifyRes.json().catch(() => ({}));
+        throw new Error(
+          errData.error || 'Invalid Supervisor PIN. Please verify with the assigned lab supervisor.'
+        );
       }
     }
 

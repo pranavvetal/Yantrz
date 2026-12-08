@@ -236,15 +236,26 @@ export default function ResourceDetailPage() {
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-2xl font-bold font-mono text-[#23272e]">
-                      ₹{resource.hourly_rate}
-                    </span>
-                    <span className="text-xs text-[#4b5360]"> / hour</span>
-                    {resource.deposit_amount > 0 && (
-                      <span className="text-[11px] text-[#4b5360] block font-medium">
-                        +₹{resource.deposit_amount} refundable security deposit
+                  <div className="text-right space-y-1.5">
+                    <div>
+                      <span className="text-2xl font-bold font-mono text-[#23272e]">
+                        ₹{resource.hourly_rate}
                       </span>
+                      <span className="text-xs text-[#4b5360]"> / hour</span>
+                      {resource.deposit_amount > 0 && (
+                        <span className="text-[11px] text-[#4b5360] block font-medium">
+                          +₹{resource.deposit_amount} refundable security deposit
+                        </span>
+                      )}
+                    </div>
+                    {currentUser && ['owner', 'manager', 'admin'].includes(currentUser.role) && (
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/resources/${resource.id}/qr`)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#23272e] text-white text-[11px] font-semibold uppercase tracking-[0.06em] rounded-[3px] hover:bg-[#3a404a] transition"
+                      >
+                        Generate QR Placard
+                      </button>
                     )}
                   </div>
                 </div>
