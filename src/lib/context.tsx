@@ -98,9 +98,9 @@ interface AppContextProps {
   requestExtension: (bookingId: string, extraHours: number) => Promise<Booking>;
   markNotificationRead: (id: string) => void;
   // Backward compatibility
-  reservations: any[];
-  setReservations: React.Dispatch<React.SetStateAction<any[]>>;
-  addAuditLog: (log: any) => void;
+  reservations: Array<Booking & { resourceId: string; userId: string; startTime: string; endTime: string }>;
+  setReservations: React.Dispatch<React.SetStateAction<Booking[]>>;
+  addAuditLog: (log: { action?: string; target?: string; details?: string }) => void;
   dailyQuota: number;
   userBookingsToday: number;
   isQuotaReached: boolean;
@@ -919,7 +919,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           endTime: b.end_time,
         })),
         setReservations: setReservationsCompat,
-        addAuditLog: (log: any) => {
+        addAuditLog: (log: { action?: string; target?: string; details?: string }) => {
           logAudit(log.action || 'ACTION', 'legacy', log.target || 'target', log.details);
         },
         dailyQuota: 2,

@@ -80,10 +80,10 @@ export default function AuditPage() {
       if (!res.valid) {
         setChainAnimState('tampered');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setVerificationResult({
         valid: false,
-        message: `Verification algorithm error: ${err.message}`,
+        message: `Verification algorithm error: ${err instanceof Error ? err.message : 'Unknown error'}`,
       });
     } finally {
       setIsVerifying(false);

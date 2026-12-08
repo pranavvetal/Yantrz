@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { Bell, LogOut, Menu, X } from 'lucide-react';
 import { useAppContext } from '@/lib/context';
@@ -78,9 +79,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
               className="flex-shrink-0 flex items-center gap-2.5 mr-6 text-left"
               onClick={() => handleNavigate('/')}
             >
-              <img
+              <Image
                 src="/logo.png"
                 alt="Yantrz logo"
+                width={32}
+                height={32}
                 className="w-8 h-8 rounded-[3px] object-contain bg-[#06090f] p-0.5 border border-[#23272e]"
               />
               <span className="font-serif text-lg font-bold tracking-tight text-[#23272e] leading-none">

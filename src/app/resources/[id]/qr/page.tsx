@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { Printer, ArrowLeft, ShieldAlert, QrCode } from 'lucide-react';
 import { useAppContext } from '@/lib/context';
@@ -105,9 +106,11 @@ export default function ResourceQRPlacardPage() {
       <main className="bg-white rounded-[3px] border-2 border-[#23272e] border-t-4 border-t-[#e0a82e] p-8 max-w-md w-full shadow-lg print:shadow-none print:border-2 print:max-w-full text-center">
         {/* Header */}
         <div className="flex items-center justify-center gap-2 mb-4">
-          <img
+          <Image
             src="/logo.png"
             alt="Yantrz logo"
+            width={32}
+            height={32}
             className="w-8 h-8 rounded-[3px] object-contain bg-[#06090f] p-0.5"
           />
           <span className="font-serif text-xl font-bold text-[#23272e] tracking-tight">Yantrz</span>
@@ -127,9 +130,11 @@ export default function ResourceQRPlacardPage() {
         {/* QR Code Container */}
         <div className="my-6 p-4 border-2 border-dashed border-[#c5cbd5] rounded-[3px] bg-[#f8f9fa] inline-block">
           {qrDataUrl ? (
-            <img
+            <Image
               src={qrDataUrl}
               alt={`Access QR Code for ${resource.name}`}
+              width={224}
+              height={224}
               className="w-56 h-56 mx-auto object-contain"
             />
           ) : (

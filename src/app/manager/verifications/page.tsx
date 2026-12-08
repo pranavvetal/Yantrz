@@ -5,11 +5,12 @@
 "use client";
 
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { updateCertificate, addUserBadge, updateUser, addNotification, postDB, getDB } from '@/lib/db';
 import { evaluateUserTrustTier } from '@/lib/trust';
-import { UserBadge, TrustTier } from '@/lib/types';
+import { UserBadge, TrustTier, getErrorMessage } from '@/lib/types';
 
 export default function VerificationsPage() {
   const {
@@ -101,8 +102,8 @@ export default function VerificationsPage() {
       refreshDB();
       setActionNotice(`Approved "${cert.name}" and granted badge "${badgeInfo?.name}".`);
       setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Error approving certificate: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Error approving certificate: ${getErrorMessage(err)}`);
     }
   };
 
@@ -143,8 +144,8 @@ export default function VerificationsPage() {
       refreshDB();
       setActionNotice(`Rejected "${cert.name}". User notified.`);
       setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Error rejecting certificate: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Error rejecting certificate: ${getErrorMessage(err)}`);
     }
   };
 

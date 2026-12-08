@@ -118,8 +118,8 @@ export default function EditResourcePage() {
       });
 
       router.push('/owner');
-    } catch (err: any) {
-      setError(err.message || 'Failed to update resource.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update resource.');
     } finally {
       setIsSubmitting(false);
     }

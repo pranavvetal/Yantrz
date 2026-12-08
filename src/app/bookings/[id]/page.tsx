@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useMemo } from 'react';
+import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
@@ -160,8 +161,8 @@ export default function BookingDetailPage() {
                   </div>
 
                   {cr.photos?.[0] && (
-                    <div className="h-36 rounded-xl overflow-hidden border border-slate-300">
-                      <img src={cr.photos[0]} alt="Condition" className="w-full h-full object-cover" />
+                    <div className="relative h-36 rounded-xl overflow-hidden border border-slate-300">
+                      <Image src={cr.photos[0]} alt="Condition" fill sizes="320px" className="object-cover" />
                     </div>
                   )}
 

@@ -6,6 +6,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ShieldCheck, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -16,9 +17,11 @@ export const Footer: React.FC = () => {
           {/* Brand */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <img
+              <Image
                 src="/logo.png"
                 alt="Yantrz logo"
+                width={32}
+                height={32}
                 className="w-8 h-8 rounded-[3px] object-contain bg-[#06090f] border border-[#242c3b] p-0.5"
               />
               <div>

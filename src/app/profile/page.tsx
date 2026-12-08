@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { createCertificate } from '@/lib/db';
@@ -87,8 +88,8 @@ export default function ProfilePage() {
       setFileName('');
       setCertName('');
       setTimeout(() => setUploadSuccess(false), 4000);
-    } catch (err: any) {
-      setUploadError(err.message || 'Failed to submit certificate.');
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to submit certificate.');
     } finally {
       setIsUploading(false);
     }
@@ -111,13 +112,15 @@ export default function ProfilePage() {
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-slate-100">
             <div className="flex items-center gap-4">
-              <img
+              <Image
                 src={
                   currentUser.avatar_url ||
                   currentUser.avatar ||
                   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
                 }
                 alt={currentUser.full_name}
+                width={64}
+                height={64}
                 className="w-16 h-16 rounded-2xl object-cover ring-4 ring-indigo-500/10"
               />
               <div>

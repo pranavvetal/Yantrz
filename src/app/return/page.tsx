@@ -5,11 +5,13 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { getConditionReportsByBooking } from '@/lib/db';
-import { Booking } from '@/lib/types';
+import { Booking, getErrorMessage } from '@/lib/types';
 
 export default function ReturnPage() {
   const router = useRouter();
@@ -78,7 +80,7 @@ export default function ReturnPage() {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('Photo must be under 2MB.');
+      toast.error('Photo must be under 2MB.');
       return;
     }
 
@@ -97,7 +99,7 @@ export default function ReturnPage() {
   const handleCompleteReturn = async () => {
     if (!selectedBooking) return;
     if (!photoDataUrl) {
-      alert('Return photo proof is mandatory before completing inspection.');
+      toast.error('Return photo proof is mandatory before completing inspection.');
       return;
     }
 
@@ -121,8 +123,8 @@ export default function ReturnPage() {
       setTimeout(() => {
         router.push('/my-bookings');
       }, 3000);
-    } catch (err: any) {
-      alert(`Return error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Return error: ${getErrorMessage(err)}`);
     } finally {
       setIsSubmittingReturn(false);
     }
@@ -136,8 +138,8 @@ export default function ReturnPage() {
       setExtensionNotice(`Requested +${extensionHours}h extension. Dispatched to owner for instant review.`);
       setShowExtensionModal(false);
       setTimeout(() => setExtensionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Extension error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Extension error: ${getErrorMessage(err)}`);
     } finally {
       setIsRequestingExtension(false);
     }
@@ -252,14 +254,16 @@ export default function ReturnPage() {
                 </div>
 
                 <div className="h-44 bg-slate-100 rounded-[3px] overflow-hidden border border-[#cfd5df] relative">
-                  <img
+                  <Image
                     src={
                       checkInReport?.photos?.[0] ||
                       resource?.image_url ||
                       'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=500'
                     }
                     alt="Check-in Photo"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="400px"
+                    className="object-cover"
                   />
                   <span className="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                     Check-in Photo Proof
@@ -317,7 +321,7 @@ export default function ReturnPage() {
                   />
                   {photoDataUrl && (
                     <div className="mt-2 h-36 rounded-[3px] overflow-hidden border border-[#cfd5df] relative">
-                      <img src={photoDataUrl} alt="Return state" className="w-full h-full object-cover" />
+                      <Image src={photoDataUrl} alt="Return state" fill sizes="400px" className="object-cover" />
                       <span className="absolute bottom-2 left-2 bg-emerald-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                         ✓ Return Photo Captured
                       </span>

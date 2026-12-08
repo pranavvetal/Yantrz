@@ -4,13 +4,14 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { Clock, Check, AlertTriangle, Plus, X } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { runOverdueCheck } from '@/lib/overdue';
-import { Incident, IncidentType, IncidentSeverity, IncidentStatus } from '@/lib/types';
+import { Incident, IncidentType, IncidentSeverity, IncidentStatus, getErrorMessage } from '@/lib/types';
 import { can } from '@/lib/permissions';
 
 export default function IncidentsPage() {
@@ -79,8 +80,8 @@ export default function IncidentsPage() {
       setNewPhotoUrl('');
       setNotice('New incident reported and dispatched to facility supervisor queue.');
       setTimeout(() => setNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Error creating incident: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Error creating incident: ${getErrorMessage(err)}`);
     } finally {
       setIsSubmittingReport(false);
     }
@@ -99,8 +100,8 @@ export default function IncidentsPage() {
       setSelectedIncident(null);
       setNotice(`Incident ${selectedIncident.id} resolved. Decision logged with human confirmation.`);
       setTimeout(() => setNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Resolution error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Resolution error: ${getErrorMessage(err)}`);
     } finally {
       setIsResolving(false);
     }
@@ -118,10 +119,21 @@ export default function IncidentsPage() {
       setNotice(`Appeal filed for incident ${incident.id}. Escalated to System Admin for secondary review.`);
       refreshDB();
       setTimeout(() => setNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Appeal error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Appeal error: ${getErrorMessage(err)}`);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowReportModal(false);
+        setSelectedIncident(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   if (!isMounted) {
     return (
@@ -331,13 +343,18 @@ export default function IncidentsPage() {
 
         {/* Report New Incident Modal */}
         {showReportModal && (
-          <div className="fixed inset-0 bg-[#23272e]/60 flex items-center justify-center p-4 z-50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="File incident report"
+            className="fixed inset-0 bg-[#23272e]/60 flex items-center justify-center p-4 z-50"
+          >
             <div className="animate-fade-up bg-white border border-[#c5cbd5] border-t-4 border-t-[#e0a82e] rounded-[3px] p-6 max-w-lg w-full shadow-xl space-y-4 text-xs">
               <div className="flex justify-between items-center pb-2 border-b border-[#e5e8ee]">
                 <h3 className="font-serif text-lg font-semibold text-[#23272e]">
                   File Incident Report.
                 </h3>
-                <button type="button" onClick={() => setShowReportModal(false)} className="text-[#4b5360] hover:text-[#23272e]">
+                <button type="button" aria-label="Close incident report modal" onClick={() => setShowReportModal(false)} className="text-[#4b5360] hover:text-[#23272e]">
                   <X className="w-4 h-4" />
                 </button>
               </div>

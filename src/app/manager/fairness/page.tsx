@@ -5,9 +5,12 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
+import toast from 'react-hot-toast';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { updateUser, addNotification } from '@/lib/db';
+import { getErrorMessage } from '@/lib/types';
 
 export default function FairnessDashboard() {
   const {
@@ -74,8 +77,8 @@ export default function FairnessDashboard() {
       refreshDB();
       setActionNotice(`Advisory notice issued to ${targetUser.full_name}.`);
       setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Error issuing notice: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Error issuing notice: ${getErrorMessage(err)}`);
     }
   };
 
@@ -133,9 +136,11 @@ export default function FairnessDashboard() {
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={user.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
                       alt={user.full_name}
+                      width={40}
+                      height={40}
                       className="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-500/20"
                     />
                     <div>

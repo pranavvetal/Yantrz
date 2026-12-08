@@ -5,12 +5,14 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { Camera, ShieldCheck, Check, AlertTriangle, Upload, Loader2 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { verifyResourceToken } from '@/lib/qr';
-import { Booking } from '@/lib/types';
+import { Booking, getErrorMessage } from '@/lib/types';
 
 export default function CheckInPage() {
   const router = useRouter();
@@ -33,7 +35,7 @@ export default function CheckInPage() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const qrScannerRef = useRef<any>(null);
+  const qrScannerRef = useRef<{ isScanning?: boolean; stop: () => Promise<void>; clear: () => void } | null>(null);
 
   // Condition report state
   const [checklistState, setChecklistState] = useState<{ label: string; ok: boolean }[]>([]);
@@ -167,10 +169,10 @@ export default function CheckInPage() {
           () => {}
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       await stopCameraScanner();
       setCameraError(
-        err?.message || 'Unable to access camera. Allow camera permission or upload a QR image below.'
+        getErrorMessage(err, 'Unable to access camera. Allow camera permission or upload a QR image below.')
       );
     }
   };
@@ -199,7 +201,7 @@ export default function CheckInPage() {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('Photo must be under 2MB.');
+      toast.error('Photo must be under 2MB.');
       return;
     }
 
@@ -219,7 +221,7 @@ export default function CheckInPage() {
 
   const handleProceedFromChecklist = () => {
     if (!photoDataUrl) {
-      alert('Mandatory safety requirement: Capture or upload pre-use baseline photo before activation.');
+      toast.error('Mandatory safety requirement: Capture or upload pre-use baseline photo before activation.');
       return;
     }
 
@@ -253,8 +255,8 @@ export default function CheckInPage() {
         supervisorPin.trim() || undefined
       );
       setStep('success');
-    } catch (err: any) {
-      setSupervisorError(err.message || 'Activation error');
+    } catch (err: unknown) {
+      setSupervisorError(getErrorMessage(err, 'Activation error'));
     } finally {
       setIsActivating(false);
     }
@@ -494,13 +496,15 @@ export default function CheckInPage() {
 
             {/* Baseline Photo Reference */}
             <div className="bg-[#f8f9fa] p-4 rounded-[3px] border border-[#cfd5df] flex flex-col sm:flex-row items-center gap-4 text-xs">
-              <img
+              <Image
                 src={
                   matchedResource.image_url ||
                   matchedResource.image ||
                   'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=300'
                 }
                 alt="Baseline equipment"
+                width={96}
+                height={96}
                 className="w-24 h-24 rounded-[3px] object-cover border border-[#c5cbd5]"
               />
               <div>

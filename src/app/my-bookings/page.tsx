@@ -4,12 +4,13 @@
 
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
-import { BookingStatus } from '@/lib/types';
+import { BookingStatus, getErrorMessage } from '@/lib/types';
 
 export default function MyBookingsPage() {
   const router = useRouter();
@@ -50,6 +51,14 @@ export default function MyBookingsPage() {
     }
   }, [userBookings, activeTab]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCancelModalId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleConfirmCancel = async () => {
     if (!cancelModalId) return;
     setIsCancelling(true);
@@ -57,8 +66,8 @@ export default function MyBookingsPage() {
       await cancelBooking(cancelModalId, cancelReason || 'User requested cancellation');
       setCancelModalId(null);
       setCancelReason('');
-    } catch (err: any) {
-      alert(`Error cancelling booking: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Error cancelling booking: ${getErrorMessage(err)}`);
     } finally {
       setIsCancelling(false);
     }
@@ -289,7 +298,12 @@ export default function MyBookingsPage() {
 
         {/* Cancellation Confirmation Modal */}
         {cancelModalId && (
-          <div className="fixed inset-0 bg-[#23272e]/60 flex items-center justify-center p-4 z-50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm booking cancellation"
+            className="fixed inset-0 bg-[#23272e]/60 flex items-center justify-center p-4 z-50"
+          >
             <div className="animate-fade-up bg-white border border-[#c5cbd5] border-t-4 border-t-[#e0a82e] rounded-[3px] p-6 max-w-md w-full shadow-xl space-y-4 text-xs">
               <h3 className="font-serif text-lg font-semibold text-[#23272e]">
                 Confirm Cancellation.

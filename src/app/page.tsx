@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, Check, Clock, AlertTriangle } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -300,7 +301,7 @@ export default function DiscoveryPage() {
                 <div>
                   {/* Photo & Status Tags */}
                   <div className="relative h-48 w-full bg-[#e5e8ee] overflow-hidden border-b border-[#e2e5ea]">
-                    <img
+                    <Image
                       src={
                         res.image_url ||
                         res.image ||
@@ -308,7 +309,9 @@ export default function DiscoveryPage() {
                         'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800'
                       }
                       alt={res.name}
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover"
                     />
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                       <span className="bg-[#23272e] text-white text-[10px] font-semibold px-2.5 py-1 rounded-[3px] uppercase tracking-wider">

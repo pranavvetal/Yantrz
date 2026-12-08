@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { Check, X, Clock, MapPin, ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -137,8 +138,8 @@ export default function ResourceDetailPage() {
       setTimeout(() => {
         router.push('/my-bookings');
       }, 2500);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to submit booking request.');
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to submit booking request.');
     } finally {
       setIsSubmitting(false);
     }
@@ -198,7 +199,7 @@ export default function ResourceDetailPage() {
             {/* Header Card */}
             <div className="bg-white rounded-[3px] border border-[#cfd5df] overflow-hidden shadow-xs">
               <div className="h-72 w-full relative bg-[#23272e]">
-                <img
+                <Image
                   src={
                     resource.image_url ||
                     resource.image ||
@@ -206,7 +207,9 @@ export default function ResourceDetailPage() {
                     'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800'
                   }
                   alt={resource.name}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
                 <div className="absolute top-4 left-4 flex gap-2">
                   <span className="bg-[#23272e] text-white text-xs font-semibold px-3 py-1 rounded-[3px] uppercase tracking-wider">
@@ -304,9 +307,11 @@ export default function ResourceDetailPage() {
                 {owner && (
                   <div className="mt-6 pt-6 border-t border-[#e5e8ee] flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <img
+                      <Image
                         src={owner.avatar_url || 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150'}
                         alt={owner.full_name}
+                        width={40}
+                        height={40}
                         className="w-10 h-10 rounded-[3px] object-cover border border-[#c5cbd5]"
                       />
                       <div>

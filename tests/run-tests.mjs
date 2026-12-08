@@ -27,6 +27,9 @@ Module._load = function (request, parent, isMain) {
   if (request === './server-store') {
     return { getServerDB: async () => ({ users: [], resources: [] }) };
   }
+  if (request === 'qrcode') {
+    return origLoad.call(this, path.join(ROOT, 'node_modules', 'qrcode'), parent, isMain);
+  }
   return origLoad.apply(this, arguments);
 };
 
@@ -43,6 +46,8 @@ const LIB_FILES = [
   'booking-engine.ts',
   'validation.ts',
   'server-auth.ts',
+  'qr.ts',
+  'overdue.ts',
 ];
 
 for (const file of LIB_FILES) {
@@ -93,7 +98,9 @@ const {
   validateLoginBody,
   validateDataUrlUpload,
 } = require(path.join(TMP_OUT, 'validation.js'));
-const { verifyPinConstantTime, hashPassword, verifyPassword } = require(path.join(TMP_OUT, 'server-auth.js'));
+const { verifyPinConstantTime, hashPassword, verifyPassword, checkLoginRateLimit } = require(path.join(TMP_OUT, 'server-auth.js'));
+const { generateResourceToken, verifyResourceToken } = require(path.join(TMP_OUT, 'qr.js'));
+const { runOverdueCheck } = require(path.join(TMP_OUT, 'overdue.js'));
 const { WEEKLY_BOOKING_CAP_HOURS } = require(path.join(TMP_OUT, 'constants.js'));
 
 after(() => {
@@ -626,5 +633,51 @@ describe('API Validation, Role Permissions (can), & Supervisor PIN', () => {
     assert.ok(hash.includes(':'));
     assert.strictEqual(verifyPassword('demo-access', hash), true);
     assert.strictEqual(verifyPassword('wrong-pass', hash), false);
+  });
+
+  test('enforces in-memory login rate limiting after max attempts', () => {
+    const ip = '10.99.99.1';
+    for (let i = 0; i < 10; i++) {
+      assert.strictEqual(checkLoginRateLimit(ip).allowed, true);
+    }
+    const blocked = checkLoginRateLimit(ip);
+    assert.strictEqual(blocked.allowed, false);
+    assert.ok(blocked.retryAfterSec > 0);
+  });
+});
+
+describe('QR Placard Tokens & Overdue Scanner', () => {
+  test('generates and verifies LABLOOP: QR placard tokens', () => {
+    const token = generateResourceToken('res-fpga-1');
+    assert.ok(token.startsWith('LABLOOP:'));
+    assert.strictEqual(verifyResourceToken(token).valid, true);
+    assert.strictEqual(verifyResourceToken(token).resourceId, 'res-fpga-1');
+    assert.strictEqual(verifyResourceToken('INVALID_TOKEN').valid, false);
+  });
+
+  test('flags checked_in bookings past due_at as overdue', async () => {
+    const { baseDB, baseUser, baseResource } = makeFixtures();
+    saveDB({
+      ...baseDB,
+      users: [baseUser],
+      resources: [baseResource],
+      bookings: [
+        {
+          id: 'bk-late-1',
+          resource_id: baseResource.id,
+          user_id: baseUser.id,
+          purpose_type: 'course_project',
+          purpose_title: 'Late equipment return',
+          start_time: '2025-01-01T08:00:00Z',
+          end_time: '2025-01-01T10:00:00Z',
+          due_at: '2025-01-01T10:00:00Z',
+          status: 'checked_in',
+          created_at: '2025-01-01T07:00:00Z',
+        },
+      ],
+    });
+    const res = await runOverdueCheck();
+    assert.strictEqual(res.newlyOverdue.length, 1);
+    assert.strictEqual(res.newlyOverdue[0], 'bk-late-1');
   });
 });

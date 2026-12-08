@@ -107,8 +107,8 @@ export default function NewResourcePage() {
 
       await createResource(newResource);
       router.push('/owner');
-    } catch (err: any) {
-      setError(err.message || 'Failed to list resource.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to list resource.');
     } finally {
       setIsSubmitting(false);
     }

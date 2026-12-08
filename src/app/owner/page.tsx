@@ -4,11 +4,13 @@
 
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
-import { Booking, Resource } from '@/lib/types';
+import { Booking, Resource, getErrorMessage } from '@/lib/types';
 import { can } from '@/lib/permissions';
 
 export default function OwnerDashboard() {
@@ -74,7 +76,7 @@ export default function OwnerDashboard() {
   const handleConfirmDecision = async () => {
     if (!selectedBooking || !decisionAction) return;
     if (!decisionReason.trim()) {
-      alert('A written reason is required for accountability and audit logging.');
+      toast.error('A written reason is required for accountability and audit logging.');
       return;
     }
 
@@ -105,8 +107,8 @@ export default function OwnerDashboard() {
       setDecisionReason('');
       setIsOverride(false);
       setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Decision error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Decision error: ${getErrorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -123,10 +125,23 @@ export default function OwnerDashboard() {
       setMaintenanceResource(null);
       setStatusReason('');
       setTimeout(() => setActionNotice(null), 4000);
-    } catch (err: any) {
-      alert(`Status error: ${err.message}`);
+    } catch (err: unknown) {
+      toast.error(`Status error: ${getErrorMessage(err)}`);
     }
   };
+
+  // Close modals on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedBooking(null);
+        setDecisionAction(null);
+        setMaintenanceResource(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   if (!isMounted) {
     return (
@@ -280,9 +295,11 @@ export default function OwnerDashboard() {
                     {/* Left: Requester Identity & Purpose */}
                     <div className="flex-1 space-y-3 text-xs">
                       <div className="flex items-center gap-3">
-                        <img
+                        <Image
                           src={requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
-                          alt={requester?.full_name}
+                          alt={requester?.full_name || 'Applicant avatar'}
+                          width={40}
+                          height={40}
                           className="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-500/20"
                         />
                         <div>
@@ -566,7 +583,12 @@ export default function OwnerDashboard() {
 
         {/* Review Decision Modal */}
         {selectedBooking && decisionAction && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Review reservation decision"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          >
             <div className="bg-white rounded-[3px] p-6 max-w-lg w-full shadow-2xl space-y-4 text-xs">
               <div className="flex justify-between items-center pb-2 border-b border-[#e5e8ee]">
                 <h3 className="text-base font-bold text-[#23272e] capitalize">
@@ -638,18 +660,24 @@ export default function OwnerDashboard() {
 
         {/* Fleet Maintenance Modal */}
         {maintenanceResource && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Change fleet status"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          >
             <div className="bg-white rounded-[3px] p-6 max-w-md w-full shadow-2xl space-y-4 text-xs">
               <h3 className="text-base font-bold text-[#23272e]">
                 Change Fleet Status: {maintenanceResource.name}
               </h3>
               <div>
-                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label htmlFor="target-fleet-status" className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Target State
                 </label>
                 <select
+                  id="target-fleet-status"
                   value={targetStatus}
-                  onChange={(e) => setTargetStatus(e.target.value as any)}
+                  onChange={(e) => setTargetStatus(e.target.value as 'available' | 'maintenance' | 'retired')}
                   className="w-full bg-[#f2f3f5] border border-[#cfd5df] rounded-[3px] p-2.5 font-bold cursor-pointer"
                 >
                   <option value="available">Available (Operational)</option>

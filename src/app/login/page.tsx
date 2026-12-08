@@ -5,6 +5,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Eye,
@@ -210,9 +211,11 @@ export default function LoginPage() {
         <div className="max-w-xl mx-auto md:mx-0 w-full space-y-8">
           {/* Logo + Wordmark */}
           <div className="animate-fade-up flex items-center gap-3" style={{ animationDelay: '0ms' }}>
-            <img
+            <Image
               src="/logo.png"
               alt="Yantrz logo"
+              width={44}
+              height={44}
               className="w-11 h-11 rounded-[3px] object-contain bg-[#06090f] border border-[#242c3b] p-1 shrink-0"
             />
             <div>
