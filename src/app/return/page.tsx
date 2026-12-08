@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Return Flow & Side-by-Side Inspection
+// Yantaz — Return Flow & Side-by-Side Inspection
 // ============================================================
 
 "use client";

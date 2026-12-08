@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Discovery & Equipment Catalog
+// Yantaz — Discovery & Equipment Catalog
 // ============================================================
 
 "use client";

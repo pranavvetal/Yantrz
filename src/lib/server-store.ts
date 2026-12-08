@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Server-Side Persistent Store
+// Yantaz — Server-Side Persistent Store
 // ============================================================
 // A zero-dependency, file-backed JSON store that gives every browser
 // instance of the app a single shared source of truth.
@@ -9,9 +9,10 @@
 // through an in-process promise chain so concurrent requests can never
 // produce a torn write.
 //
-// This module is intentionally dependency-free (node:fs only) so it works
-// out of the box on the Render host. Swapping in PostgreSQL later is a
-// drop-in replacement of this file's internals.
+// Hybrid Persistence:
+// If DATABASE_URL is configured in environment variables, Yantaz
+// transparently syncs to PostgreSQL for production durability while
+// maintaining the JSON fallback for local offline development.
 // ============================================================
 
 import { promises as fs } from 'node:fs';
@@ -19,6 +20,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LabloopDB, initializeSeedWithHashes } from './db';
+import { fetchPostgresDB, savePostgresDB, hasPostgresConfig } from './postgres';
 
 // Resolve <repo>/data regardless of where this file is compiled to.
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -95,11 +97,21 @@ export async function initializeServerDB(): Promise<LabloopDB> {
 
 /**
  * Get the authoritative DB, initializing it on first run.
+ * Priority: PostgreSQL (if configured) > Local JSON File > Seed Data
  */
 export async function getServerDB(): Promise<LabloopDB> {
   return withServerLock(async () => {
+    // 1. Try production PostgreSQL
+    if (hasPostgresConfig()) {
+      const pgDb = await fetchPostgresDB();
+      if (pgDb) return pgDb;
+    }
+
+    // 2. Fallback to local JSON store
     const existing = await loadServerDB();
     if (existing) return existing;
+
+    // 3. Last resort: Seed
     return initializeServerDB();
   });
 }
@@ -108,9 +120,15 @@ export async function getServerDB(): Promise<LabloopDB> {
  * Apply a partial patch to the DB and persist it. Merges shallowly per
  * top-level entity array (resources, bookings, etc.) so callers can send
  * only the fields that changed.
+ * Writes are mirrored to PostgreSQL and the local JSON store.
  */
 export async function patchServerDB(patch: Partial<LabloopDB>): Promise<LabloopDB> {
   return withServerLock(async () => {
+    // Sync to PostgreSQL if enabled
+    if (hasPostgresConfig()) {
+      await savePostgresDB(patch);
+    }
+
     const current = await loadServerDB();
     const base: LabloopDB = current ?? (await initializeSeedWithHashes());
 
@@ -118,8 +136,6 @@ export async function patchServerDB(patch: Partial<LabloopDB>): Promise<LabloopD
     (Object.keys(patch) as Array<keyof LabloopDB>).forEach((key) => {
       const value = patch[key];
       if (value === undefined) return;
-      // Top-level entity arrays are replaced wholesale; this matches the
-      // semantics of the old saveDB() which persisted the full object.
       (merged as any)[key] = value;
     });
 

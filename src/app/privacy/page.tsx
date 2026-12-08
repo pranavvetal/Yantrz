@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Privacy, Data Security & Audit Governance
+// Yantaz — Privacy, Data Security & Audit Governance
 // ============================================================
 
 "use client";
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             Privacy, Accountability &amp; Security Policy
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            How LabLoop protects student privacy, restricts personal data exposure, and maintains mathematical audit accountability.
+            How Yantaz protects student privacy, restricts personal data exposure, and maintains mathematical audit accountability.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
               1. What Information is Collected &amp; Stored
             </h2>
             <p>
-              LabLoop collects minimal institutional data required for physical safety, equipment tracking, and insurance compliance:
+              Yantaz collects minimal institutional data required for physical safety, equipment tracking, and insurance compliance:
             </p>
             <ul className="list-disc list-inside space-y-1 text-slate-600 pl-2">
               <li><strong>Institutional Identity:</strong> University email, full name, and academic role (student, faculty, researcher). No national identifiers or financial payment tokens.</li>
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
               3. Cryptographic Ledger vs. Traditional Databases
             </h2>
             <p>
-              Unlike conventional database systems where administrative accounts can silently delete logs, LabLoop implements a <strong>merkle-linked SHA-256 hash chain</strong>. Each event records the hash of the preceding block:
+              Unlike conventional database systems where administrative accounts can silently delete logs, Yantaz implements a <strong>merkle-linked SHA-256 hash chain</strong>. Each event records the hash of the preceding block:
             </p>
             <div className="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-[11px] space-y-1">
               <p className="text-emerald-400">// Mathematical integrity rule:</p>
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
               4. Human Oversight &amp; Non-Automated Penalties
             </h2>
             <p>
-              In strict accordance with the LabLoop Governance Charter, algorithmic intelligence operates strictly in an advisory capacity:
+              In strict accordance with the Yantaz Governance Charter, algorithmic intelligence operates strictly in an advisory capacity:
             </p>
             <ul className="list-disc list-inside space-y-1 text-slate-600 pl-2">
               <li><strong>Zero Automatic Disciplinary Sanctions:</strong> Automated scans (e.g. overdue session detection) only generate <em>Pending Proposals</em>.</li>

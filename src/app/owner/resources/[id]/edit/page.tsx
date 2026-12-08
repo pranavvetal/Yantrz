@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Edit Equipment Form
+// Yantaz — Edit Equipment Form
 // ============================================================
 
 "use client";

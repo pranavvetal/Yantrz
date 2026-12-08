@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Incident Management, Delays & Penalties
+// Yantaz — Incident Management, Delays & Penalties
 // ============================================================
 
 "use client";

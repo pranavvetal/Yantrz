@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Explainable Fair-Allocation Booking Engine
+// Yantaz — Explainable Fair-Allocation Booking Engine
 // ============================================================
 
 import type { User, Resource, Booking, PurposeType } from './types';

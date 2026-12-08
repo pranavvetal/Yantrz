@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Automated Overdue Detection & Delays
+// Yantaz — Automated Overdue Detection & Delays
 // ============================================================
 
 import { getDB, updateBooking, addNotification, appendAuditLog } from './db';

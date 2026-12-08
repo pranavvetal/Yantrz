@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — My Bookings & Waitlist Management
+// Yantaz — My Bookings & Waitlist Management
 // ============================================================
 
 "use client";

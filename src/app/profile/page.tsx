@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — User Profile & Certificate Verification
+// Yantaz — User Profile & Certificate Verification
 // ============================================================
 
 "use client";

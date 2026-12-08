@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Role-Based Permission Control System
+// Yantaz — Role-Based Permission Control System
 // ============================================================
 
 import { User, Resource, Booking, AuditLog } from './types';

@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — AppContext & Global State Provider
+// Yantaz — AppContext & Global State Provider
 // ============================================================
 
 "use client";

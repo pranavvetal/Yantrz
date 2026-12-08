@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Cryptographic SHA-256 Audit Trail Explorer
+// Yantaz — Cryptographic SHA-256 Audit Trail Explorer
 // ============================================================
 
 "use client";

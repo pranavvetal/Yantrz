@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Single Resource API
+// Yantaz — Single Resource API
 // ============================================================
 // PATCH /api/resources/[id]  -> update a resource
 // DELETE /api/resources/[id] -> delete a resource

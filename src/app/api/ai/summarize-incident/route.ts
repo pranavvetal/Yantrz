@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — AI Incident Summarizer (With Offline Fallback)
+// Yantaz — AI Incident Summarizer (With Offline Fallback)
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
           model,
           max_tokens: 300,
           system:
-            'You are LabLoop Safety Review Assistant. Summarize lab incidents in exactly 3 neutral, objective bullet sentences for facility directors. No emotional language. Conclude with recommended procedural step.',
+            'You are Yantaz Safety Review Assistant. Summarize lab incidents in exactly 3 neutral, objective bullet sentences for facility directors. No emotional language. Conclude with recommended procedural step.',
           messages: [
             {
               role: 'user',

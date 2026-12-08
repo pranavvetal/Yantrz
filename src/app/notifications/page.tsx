@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Notification Center & Email Previews
+// Yantaz — Notification Center & Email Previews
 // ============================================================
 
 "use client";
@@ -134,9 +134,9 @@ export default function NotificationsPage() {
                   </button>
                 </div>
                 <div className="space-y-1 text-[11px] text-slate-500 font-mono">
-                  <p><strong>From:</strong> LabLoop Automation &lt;no-reply@university.edu&gt;</p>
+                  <p><strong>From:</strong> Yantaz Automation &lt;no-reply@university.edu&gt;</p>
                   <p><strong>To:</strong> {currentUser?.email}</p>
-                  <p><strong>Subject:</strong> [LabLoop] {selectedNotif.title}</p>
+                  <p><strong>Subject:</strong> [Yantaz] {selectedNotif.title}</p>
                 </div>
               </div>
 
@@ -164,7 +164,7 @@ export default function NotificationsPage() {
                     }}
                     className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition"
                   >
-                    Open in LabLoop →
+                    Open in Yantaz →
                   </button>
                 </div>
               </div>

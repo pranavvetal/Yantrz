@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Administrative Analytics & Insights
+// Yantaz — Administrative Analytics & Insights
 // ============================================================
 
 "use client";
@@ -81,7 +81,7 @@ export default function InsightsPage() {
               <span>Dean of Engineering Oversight</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-              LabLoop System Insights &amp; Utilization Analytics
+              Yantaz System Insights &amp; Utilization Analytics
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               Quantifiable evidence of unlocked equipment capacity, fair allocation distribution, and equipment health metrics.
@@ -243,7 +243,7 @@ export default function InsightsPage() {
               Campus Auditability &amp; Risk Guarantee
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              Every equipment activation in LabLoop is linked to a cryptographic SHA-256 hash block. Insurance deductibles, safety checks, and supervisor endorsements are verifiable by university risk officers in real time.
+              Every equipment activation in Yantaz is linked to a cryptographic SHA-256 hash block. Insurance deductibles, safety checks, and supervisor endorsements are verifiable by university risk officers in real time.
             </p>
 
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">

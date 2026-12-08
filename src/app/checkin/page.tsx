@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — QR Check-in & Baseline Condition Inspection
+// Yantaz — QR Check-in & Baseline Condition Inspection
 // ============================================================
 
 "use client";

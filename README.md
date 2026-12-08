@@ -1,4 +1,4 @@
-# LabLoop 🔬⚡
+# Yantaz 🔬⚡
 
 > **Unlocking Underused Equipment & Spaces** — A trusted platform for academic makerspaces, shared labs, and fabrication facilities. Featuring verified eligibility, explainable fair-share allocation, tamper-evident SHA-256 audit trails, and strict human-in-the-loop oversight.
 
@@ -14,7 +14,7 @@ Academic institutions invest millions in high-end machinery (laser cutters, CNC 
 3. **Monopolisation**: Lack of fair allocation leads to hoarding.
 4. **Accountability Disputes**: Paper logs offer zero proof of baseline condition or misuse.
 
-**LabLoop** solves this through an audited lifecycle: verified equipment listings → automated eligibility checks → explainable fair-share scoring → owner review → QR check-in & return with condition reports → tamper-evident cryptographic audit ledger.
+**Yantaz** solves this through an audited lifecycle: verified equipment listings → automated eligibility checks → explainable fair-share scoring → owner review → QR check-in & return with condition reports → tamper-evident cryptographic audit ledger.
 
 ---
 

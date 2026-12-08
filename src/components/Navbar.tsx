@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Responsive Role-Aware Navigation
+// Yantaz — Responsive Role-Aware Navigation
 // ============================================================
 
 "use client";
@@ -8,7 +8,6 @@ import React, { useState } from 'react';
 import Link from 'next/navigation';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAppContext } from '@/lib/context';
-import { DEMO_ACCOUNTS } from '@/lib/seed';
 import { User } from '@/lib/types';
 
 interface NavbarProps {
@@ -23,11 +22,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const pathname = usePathname();
   const {
     currentUser,
-    login,
     logout,
     notifications,
     markNotificationRead,
-    resetData,
   } = useAppContext();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -64,10 +61,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
     setMobileMenuOpen(false);
   };
 
-  const handleSwitchUser = (userId: string) => {
-    login(userId);
-  };
-
   const handleLogout = () => {
     logout();
     router.push('/login');
@@ -84,14 +77,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
               onClick={() => handleNavigate('/')}
             >
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-500/25">
-                L
+                Y
               </div>
               <div className="flex flex-col">
                 <span className="text-lg font-black bg-gradient-to-r from-slate-900 to-indigo-900 bg-clip-text text-transparent leading-none">
-                  LabLoop
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">
-                  Enterprise
+                  Yantaz
                 </span>
               </div>
             </div>
@@ -118,24 +108,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
           {/* Right Header Controls */}
           <div className="flex items-center space-x-3">
-            {/* Quick Persona Switcher for Judges */}
-            <div className="hidden sm:flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                Persona:
-              </span>
-              <select
-                value={currentUser?.id || ''}
-                onChange={(e) => handleSwitchUser(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1"
-              >
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.name} ({acc.label})
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Notification Bell Dropdown */}
             <div className="relative">
               <button
@@ -210,18 +182,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
               )}
             </div>
 
-            {/* User Profile Pill & Logout */}
+            {/* User Profile Info & Logout (No Profile Image) */}
             {currentUser ? (
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <img
-                  src={
-                    currentUser.avatar_url ||
-                    currentUser.avatar ||
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
-                  }
-                  alt={currentUser.full_name}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-500/20"
-                />
                 <div className="hidden sm:block text-left">
                   <p className="text-xs font-bold text-slate-900 leading-tight">
                     {currentUser.full_name || currentUser.name}
@@ -299,26 +262,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
                 </button>
               );
             })}
-          </div>
-
-          <div className="pt-3 border-t border-slate-200">
-            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-              Switch Persona (Evaluation Tool)
-            </label>
-            <select
-              value={currentUser?.id || ''}
-              onChange={(e) => {
-                handleSwitchUser(e.target.value);
-                setMobileMenuOpen(false);
-              }}
-              className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              {DEMO_ACCOUNTS.map((acc) => (
-                <option key={acc.id} value={acc.id}>
-                  {acc.name} — {acc.label} (Tier {acc.id === 'usr-jamie' ? 0 : acc.id === 'usr-alex' ? 1 : acc.id === 'usr-priya' ? 2 : 3})
-                </option>
-              ))}
-            </select>
           </div>
         </div>
       )}

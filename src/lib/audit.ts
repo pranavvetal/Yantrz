@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Cryptographic SHA-256 Hash Chained Audit Ledger
+// Yantaz — Cryptographic SHA-256 Hash Chained Audit Ledger
 // ============================================================
 
 import { AuditLog } from './types';

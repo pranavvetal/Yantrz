@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Fair-Share & Priority Engine
+// Yantaz — Fair-Share & Priority Engine
 // ============================================================
 
 import type { PurposeType } from './types';

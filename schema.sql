@@ -1,5 +1,5 @@
 -- ============================================================
--- LabLoop Enterprise — Canonical Database Schema (PostgreSQL)
+-- Yantaz — Canonical Database Schema (PostgreSQL)
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

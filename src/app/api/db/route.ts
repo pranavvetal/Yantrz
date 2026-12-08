@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Shared DB API
+// Yantaz — Shared DB API
 // ============================================================
 // GET  /api/db  -> returns the full authoritative LabloopDB
 // POST /api/db  -> applies a partial patch and returns the new DB

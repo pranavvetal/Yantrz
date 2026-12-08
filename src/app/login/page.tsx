@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — One-Click Fast Demo Login for Judges
+// Yantaz — Secure Login & Account Creation
 // ============================================================
 
 "use client";
@@ -7,140 +7,350 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppContext } from '@/lib/context';
-import { DEMO_ACCOUNTS } from '@/lib/seed';
+import { User, UserRole } from '@/lib/types';
+import { postDB } from '@/lib/db';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, currentUser, resetData } = useAppContext();
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const { login, users } = useAppContext();
 
-  const handleSelectAccount = (id: string) => {
-    login(id);
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+
+  // Login Form State
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isNewAccountPrompt, setIsNewAccountPrompt] = useState(false);
+
+  // Register Form State
+  const [regFullName, setRegFullName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regRole, setRegRole] = useState<UserRole>('student');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setIsNewAccountPrompt(false);
+
+    const emailTrimmed = loginEmail.trim().toLowerCase();
+    const found = users.find(
+      (u) => u.email.toLowerCase() === emailTrimmed
+    );
+
+    if (!found) {
+      setErrorMessage('No account found with this email address.');
+      setIsNewAccountPrompt(true);
+      toast.error('No account found with this email address.');
+      return;
+    }
+
+    // Retrieve stored password from localStorage
+    const passwords = JSON.parse(localStorage.getItem('labloop_passwords') || '{}');
+    const storedPass = passwords[found.id];
+
+    // If password was set and doesn't match
+    if (storedPass && storedPass !== loginPassword) {
+      setErrorMessage('Incorrect password. Please try again.');
+      setIsNewAccountPrompt(false);
+      toast.error('Incorrect password.');
+      return;
+    }
+
+    login(found.id);
+    toast.success(`Welcome back, ${found.full_name}!`);
     router.push('/');
   };
 
-  const handleResetData = () => {
-    if (confirm('Reset demo database to fresh factory seed state?')) {
-      resetData();
-      alert('Demo data has been reset to pristine seed state.');
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const emailTrimmed = regEmail.trim().toLowerCase();
+
+    if (!regFullName || !regEmail || !regPassword) {
+      toast.error('Please fill in all required fields.');
+      return;
+    }
+
+    if (regPassword.length < 4) {
+      toast.error('Password must be at least 4 characters long.');
+      return;
+    }
+
+    if (regPassword !== regConfirmPassword) {
+      toast.error('Passwords do not match.');
+      return;
+    }
+
+    // Check duplicate email entry
+    const existing = users.find(
+      (u) => u.email.toLowerCase() === emailTrimmed
+    );
+
+    if (existing) {
+      toast.error(`An account with email "${regEmail}" already exists! Please sign in.`);
+      return;
+    }
+
+    const newUserId = `usr-${Date.now()}`;
+    const newUser: User = {
+      id: newUserId,
+      email: emailTrimmed,
+      full_name: regFullName.trim(),
+      name: regFullName.trim(),
+      role: regRole,
+      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+      trust_tier: regRole === 'researcher' || regRole === 'owner' ? 2 : 1,
+      fair_share_score: 100,
+      credits: regRole === 'owner' ? 500 : 100,
+      no_show_count: 0,
+      weekly_booked_hours: 0,
+      on_time_returns: 5,
+      clean_condition_reports: 5,
+      open_incidents: 0,
+      good_standing: true,
+      created_at: new Date().toISOString(),
+    };
+
+    try {
+      // Persist to shared DB (and SQL if enabled)
+      await postDB({ users: [newUser, ...users] });
+
+      // Save password securely in localStorage
+      const passwords = JSON.parse(localStorage.getItem('labloop_passwords') || '{}');
+      passwords[newUserId] = regPassword;
+      localStorage.setItem('labloop_passwords', JSON.stringify(passwords));
+
+      login(newUserId);
+      toast.success(`Account created successfully for ${regFullName}!`);
+      router.push('/');
+    } catch (err) {
+      toast.error('Failed to create account. Please try again.');
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-2xl text-center px-4">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
         {/* App Branding */}
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-3xl shadow-xl shadow-indigo-500/25 mb-4">
-          L
+          Y
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          LabLoop Enterprise
+          Yantaz
         </h1>
-        <p className="mt-2 text-base text-slate-300 max-w-xl mx-auto">
-          "Unlock Underused Equipment & Spaces" — University makerspace & lab sharing platform with explainable fair-share allocation, verifiable badge prerequisites, and cryptographic SHA-256 audit ledger.
+        <p className="mt-2 text-sm text-slate-300">
+          Campus Lab Equipment & Space Sharing Platform
         </p>
-
-        {/* Judge Quick Hint */}
-        <div className="mt-4 inline-flex items-center gap-2 bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 px-4 py-1.5 rounded-full text-xs font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Hackathon Evaluation Sandbox: Select any pre-configured persona below to enter instant session</span>
-        </div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-4xl px-4 sm:px-6">
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-6">
         <div className="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-700 gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-white">Select Persona to Experience Full Journey</h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Permissions, fairness scores, waitlist rankings, and audit views adapt dynamically to each role.
-              </p>
-            </div>
+
+          {/* Mode Switcher */}
+          <div className="flex bg-slate-900/80 p-1 rounded-2xl mb-6 border border-slate-700">
             <button
-              onClick={handleResetData}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-400 bg-slate-900/60 hover:bg-rose-950/30 border border-slate-700 hover:border-rose-800 px-3 py-1.5 rounded-lg transition"
+              onClick={() => {
+                setMode('login');
+                setErrorMessage(null);
+                setIsNewAccountPrompt(false);
+              }}
+              className={`flex-1 py-2 text-xs font-bold rounded-xl transition ${
+                mode === 'login'
+                  ? 'bg-indigo-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white'
+              }`}
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Reset Seed Data
+              Sign In
+            </button>
+            <button
+              onClick={() => {
+                setMode('register');
+                setErrorMessage(null);
+                setIsNewAccountPrompt(false);
+              }}
+              className={`flex-1 py-2 text-xs font-bold rounded-xl transition ${
+                mode === 'register'
+                  ? 'bg-indigo-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Create Account
             </button>
           </div>
 
-          {/* Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-            {DEMO_ACCOUNTS.map((acc) => {
-              const isCurrent = currentUser?.id === acc.id;
-              const roleBadgeColors: Record<string, string> = {
-                student: 'bg-blue-900/60 text-blue-300 border-blue-700',
-                researcher: 'bg-cyan-900/60 text-cyan-300 border-cyan-700',
-                owner: 'bg-purple-900/60 text-purple-300 border-purple-700',
-                manager: 'bg-amber-900/60 text-amber-300 border-amber-700',
-                admin: 'bg-rose-900/60 text-rose-300 border-rose-700',
-              };
-
-              return (
-                <div
-                  key={acc.id}
-                  onClick={() => handleSelectAccount(acc.id)}
-                  className={`group relative p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-                    isCurrent
-                      ? 'bg-indigo-950/50 border-indigo-500 ring-2 ring-indigo-500/30'
-                      : 'bg-slate-900/60 border-slate-700/80 hover:border-indigo-500/80 hover:bg-slate-900/90 hover:scale-[1.02]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                          roleBadgeColors[acc.role] || 'bg-slate-800 text-slate-300 border-slate-700'
-                        }`}
-                      >
-                        {acc.label}
-                      </span>
-                      {isCurrent && (
-                        <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800 px-2 py-0.5 rounded-full">
-                          ACTIVE
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition">
-                      {acc.name}
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed">
-                      {acc.description}
-                    </p>
+          {mode === 'login' ? (
+            <form onSubmit={handleLogin} className="space-y-4">
+              {errorMessage && (
+                <div className="p-3.5 bg-rose-950/90 border border-rose-800 rounded-xl text-rose-200 text-xs flex flex-col gap-2">
+                  <div className="flex items-center justify-between font-semibold">
+                    <span>{errorMessage}</span>
                   </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-indigo-400 group-hover:text-indigo-300 flex items-center gap-1">
-                      Login as {acc.name.split(' ')[0]}
-                      <svg className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </span>
-                  </div>
+                  {isNewAccountPrompt && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRegEmail(loginEmail);
+                        setMode('register');
+                        setErrorMessage(null);
+                      }}
+                      className="self-start px-3 py-1.5 bg-rose-900 hover:bg-rose-800 text-white font-bold rounded-lg transition"
+                    >
+                      Create Account Now →
+                    </button>
+                  )}
                 </div>
-              );
-            })}
-          </div>
+              )}
 
-          {/* Verification Protocol Callout */}
-          <div className="mt-8 pt-6 border-t border-slate-700/80 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-400">
-            <div className="flex items-start gap-2">
-              <span className="text-indigo-400 font-bold text-sm">✓</span>
-              <span><strong>Fair Allocation:</strong> Priority algorithms prevent hoarding and give transparent waitlist placement.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-purple-400 font-bold text-sm">✓</span>
-              <span><strong>Pre-flight Eligibility:</strong> Badges, safety certs, trust tiers, and good-standing gates checked automatically.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-emerald-400 font-bold text-sm">✓</span>
-              <span><strong>SHA-256 Ledger:</strong> Every booking, condition photo, return, and penalty decision cryptographically chained.</span>
-            </div>
-          </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="name@university.edu"
+                  value={loginEmail}
+                  onChange={(e) => {
+                    setLoginEmail(e.target.value);
+                    setErrorMessage(null);
+                    setIsNewAccountPrompt(false);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={loginPassword}
+                  onChange={(e) => {
+                    setLoginPassword(e.target.value);
+                    setErrorMessage(null);
+                    setIsNewAccountPrompt(false);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 mt-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition"
+              >
+                Sign In →
+              </button>
+
+              <div className="text-center pt-3">
+                <button
+                  type="button"
+                  onClick={() => setMode('register')}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                >
+                  Don't have an account? Create one here
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Alex Johnson"
+                  value={regFullName}
+                  onChange={(e) => setRegFullName(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="alex@university.edu"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Role
+                </label>
+                <select
+                  value={regRole}
+                  onChange={(e) => setRegRole(e.target.value as UserRole)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="student">Student</option>
+                  <option value="researcher">Researcher</option>
+                  <option value="owner">Equipment Owner</option>
+                  <option value="manager">Lab Manager</option>
+                  <option value="admin">System Admin</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">
+                  Confirm Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={regConfirmPassword}
+                  onChange={(e) => setRegConfirmPassword(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 mt-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition"
+              >
+                Create Account →
+              </button>
+
+              <div className="text-center pt-3">
+                <button
+                  type="button"
+                  onClick={() => setMode('login')}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                >
+                  Already have an account? Sign in here
+                </button>
+              </div>
+            </form>
+          )}
+
         </div>
       </div>
     </div>

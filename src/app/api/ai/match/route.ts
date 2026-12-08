@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — AI Smart Match Route (With Deterministic Fallback)
+// Yantaz — AI Smart Match Route (With Deterministic Fallback)
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
           model,
           max_tokens: 600,
           system:
-            'You are LabLoop Campus AI Matcher. Analyze student lab fabrication needs and recommend suitable equipment. Return valid JSON only.',
+            'You are Yantaz Campus AI Matcher. Analyze student lab fabrication needs and recommend suitable equipment. Return valid JSON only.',
           messages: [
             {
               role: 'user',

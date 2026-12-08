@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Owner Equipment Listing Form
+// Yantaz — Owner Equipment Listing Form
 // ============================================================
 
 "use client";

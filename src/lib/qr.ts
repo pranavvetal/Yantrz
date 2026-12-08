@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — QR Token Generation & Verification
+// Yantaz — QR Token Generation & Verification
 // ============================================================
 
 import QRCode from 'qrcode';

@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Resource Detail, Eligibility & Booking
+// Yantaz — Resource Detail, Eligibility & Booking
 // ============================================================
 
 "use client";

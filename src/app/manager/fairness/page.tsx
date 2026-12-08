@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Anti-Monopolisation & Fairness Monitor
+// Yantaz — Anti-Monopolisation & Fairness Monitor
 // ============================================================
 
 "use client";

@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Single-Source Data Layer & Storage
+// Yantaz — Single-Source Data Layer & Storage
 // ============================================================
 
 import {

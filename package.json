@@ -1,7 +1,7 @@
 {
   "name": "labloop",
   "version": "1.0.0",
-  "description": "LabLoop — campus lab & equipment sharing platform with explainable fair-share allocation, OCR eligibility, QR check-in/out, and immutable audit trail.",
+  "description": "Yantaz — campus lab & equipment sharing platform with explainable fair-share allocation, OCR eligibility, QR check-in/out, and immutable audit trail.",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,9 +12,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
+    "@supabase/server": "^1.10.0",
+    "@types/pg": "^8.23.1",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.460.0",
     "next": "^14.2.20",
+    "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

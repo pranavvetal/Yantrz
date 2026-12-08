@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Owner & Manager Operational Dashboard
+// Yantaz — Owner & Manager Operational Dashboard
 // ============================================================
 
 "use client";

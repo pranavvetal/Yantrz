@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Resources API
+// Yantaz — Resources API
 // ============================================================
 // GET  /api/resources  -> list all resources (latest server data)
 // POST /api/resources -> create a new resource

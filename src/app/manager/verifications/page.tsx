@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Manager Badge & Certificate Verifications
+// Yantaz — Manager Badge & Certificate Verifications
 // ============================================================
 
 "use client";

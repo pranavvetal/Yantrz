@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Booking Audit Timeline & Verification
+// Yantaz — Booking Audit Timeline & Verification
 // ============================================================
 
 "use client";

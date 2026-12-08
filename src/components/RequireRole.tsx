@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — RequireRole Component
+// Yantaz — RequireRole Component
 // ============================================================
 
 "use client";

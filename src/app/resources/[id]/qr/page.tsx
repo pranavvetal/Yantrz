@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Printable Hardware QR Placard
+// Yantaz — Printable Hardware QR Placard
 // ============================================================
 
 "use client";
@@ -61,7 +61,7 @@ export default function ResourceQRPlacardPage() {
           <div className="w-8 h-8 rounded-xl bg-slate-900 text-white font-black text-base flex items-center justify-center">
             L
           </div>
-          <span className="text-xl font-black text-slate-900 tracking-tight">LabLoop Enterprise</span>
+          <span className="text-xl font-black text-slate-900 tracking-tight">Yantaz</span>
         </div>
 
         <div className="bg-slate-900 text-white py-1 px-4 rounded-full text-[10px] font-bold uppercase tracking-widest inline-block mb-4">
@@ -97,8 +97,8 @@ export default function ResourceQRPlacardPage() {
         <div className="text-left text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
           <p className="font-bold text-slate-900">How to Activate this Hardware:</p>
           <ol className="list-decimal list-inside space-y-1 text-slate-600 text-[11px] leading-relaxed">
-            <li>Ensure you have a confirmed reservation via LabLoop.</li>
-            <li>Open <strong>LabLoop &gt; Check-in</strong> on your phone.</li>
+            <li>Ensure you have a confirmed reservation via Yantaz.</li>
+            <li>Open <strong>Yantaz &gt; Check-in</strong> on your phone.</li>
             <li>Scan this visual placard code to begin pre-inspection.</li>
             <li>Upload pre-use safety condition photo to unlock power.</li>
           </ol>

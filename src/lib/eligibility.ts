@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Pre-flight Eligibility & Verification Logic
+// Yantaz — Pre-flight Eligibility & Verification Logic
 // ============================================================
 
 import { User, Resource, UserBadge, Certificate } from './types';

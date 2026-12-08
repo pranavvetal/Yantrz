@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Trust Tier Computation & Level-Up Actions
+// Yantaz — Trust Tier Computation & Level-Up Actions
 // ============================================================
 
 import { User, TrustTier } from './types';

@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Canonical Unified Domain Models
+// Yantaz — Canonical Unified Domain Models
 // ============================================================
 
 export type UserRole = 'student' | 'faculty' | 'researcher' | 'owner' | 'manager' | 'admin';

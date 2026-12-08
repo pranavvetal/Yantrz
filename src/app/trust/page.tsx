@@ -1,5 +1,5 @@
 // ============================================================
-// LabLoop Enterprise — Trust Tiers & Reputation Level-Up
+// Yantaz — Trust Tiers & Reputation Level-Up
 // ============================================================
 
 "use client";
