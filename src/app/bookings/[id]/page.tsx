@@ -30,7 +30,30 @@ export default function BookingDetailPage() {
     return bookings.find((b) => b.id === bookingId);
   }, [bookings, bookingId]);
 
-  // ... (keep resource, applicant, etc. as they are)
+  const resource = useMemo(() => {
+    return resources.find((r) => r.id === booking?.resource_id);
+  }, [resources, booking]);
+
+  const applicant = useMemo(() => {
+    return users.find((u) => u.id === booking?.user_id);
+  }, [users, booking]);
+
+  const relatedLogs = useMemo(() => {
+    if (!booking) return [];
+    return auditLogs.filter(
+      (l) => l.entity_id === booking.id || l.payload?.booking_id === booking.id
+    );
+  }, [auditLogs, booking]);
+
+  const conditionReports = useMemo(() => {
+    if (!booking) return [];
+    return getConditionReportsByBooking(booking.id);
+  }, [booking]);
+
+  const relatedIncidents = useMemo(() => {
+    if (!booking) return [];
+    return incidents.filter((i) => i.booking_id === booking.id);
+  }, [incidents, booking]);
 
   if (!isMounted) {
     return (
