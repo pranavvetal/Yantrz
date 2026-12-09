@@ -12,6 +12,7 @@ import { Camera, ShieldCheck, Check, AlertTriangle, Upload, Loader2 } from 'luci
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { verifyResourceToken } from '@/lib/qr';
+import { readFileAsDataUrl } from '@/lib/upload-client';
 import { Booking, getErrorMessage } from '@/lib/types';
 
 export default function CheckInPage() {
@@ -196,21 +197,18 @@ export default function CheckInPage() {
     }
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Photo must be under 2MB.');
+    const result = await readFileAsDataUrl(file);
+    if (!result.ok || !result.dataUrl) {
+      toast.error(result.error || 'Unable to read photo.');
       return;
     }
 
     setPhotoName(file.name);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPhotoDataUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setPhotoDataUrl(result.dataUrl);
   };
 
   const handleToggleCheckItem = (index: number) => {

@@ -135,6 +135,7 @@ export default function ResourceQRPlacardPage() {
               alt={`Access QR Code for ${resource.name}`}
               width={224}
               height={224}
+              unoptimized
               className="w-56 h-56 mx-auto object-contain"
             />
           ) : (

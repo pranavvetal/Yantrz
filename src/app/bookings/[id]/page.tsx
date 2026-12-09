@@ -179,7 +179,7 @@ export default function BookingDetailPage() {
 
                   {cr.photos?.[0] && (
                     <div className="relative h-36 rounded-xl overflow-hidden border border-slate-300">
-                      <Image src={cr.photos[0]} alt="Condition" fill sizes="320px" className="object-cover" />
+                      <Image src={cr.photos[0]} alt="Condition" fill sizes="320px" unoptimized className="object-cover" />
                     </div>
                   )}
 

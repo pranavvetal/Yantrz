@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { Navbar } from '@/components/Navbar';
 import { useAppContext } from '@/lib/context';
 import { getConditionReportsByBooking } from '@/lib/db';
+import { readFileAsDataUrl } from '@/lib/upload-client';
 import { Booking, getErrorMessage } from '@/lib/types';
 
 export default function ReturnPage() {
@@ -75,20 +76,17 @@ export default function ReturnPage() {
     setReturnChecklist(updated);
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Photo must be under 2MB.');
+    const result = await readFileAsDataUrl(file);
+    if (!result.ok || !result.dataUrl) {
+      toast.error(result.error || 'Unable to read photo.');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPhotoDataUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setPhotoDataUrl(result.dataUrl);
   };
 
   // Detect abnormalities: If any item is marked false, force incident report flow
@@ -263,6 +261,7 @@ export default function ReturnPage() {
                     alt="Check-in Photo"
                     fill
                     sizes="400px"
+                    unoptimized={Boolean(checkInReport?.photos?.[0]?.startsWith('data:'))}
                     className="object-cover"
                   />
                   <span className="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
@@ -321,7 +320,7 @@ export default function ReturnPage() {
                   />
                   {photoDataUrl && (
                     <div className="mt-2 h-36 rounded-[3px] overflow-hidden border border-[#cfd5df] relative">
-                      <Image src={photoDataUrl} alt="Return state" fill sizes="400px" className="object-cover" />
+                      <Image src={photoDataUrl} alt="Return state" fill sizes="400px" unoptimized className="object-cover" />
                       <span className="absolute bottom-2 left-2 bg-emerald-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                         ✓ Return Photo Captured
                       </span>
